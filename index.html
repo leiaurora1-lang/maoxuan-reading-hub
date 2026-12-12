@@ -1,0 +1,2578 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>《毛选》问题驱动型精读与思维转化工作台</title>
+  <style>
+    :root {
+      --bg: #f6f4ee;
+      --surface: #ffffff;
+      --surface-muted: #efece3;
+      --border: #e2ddd0;
+      --border-strong: #cbc3b0;
+      --text: #1c1e21;
+      --text-secondary: #525760;
+      --text-muted: #7c828d;
+      --accent: #a6261b;
+      --accent-hover: #8a1d14;
+      --accent-soft: #f9ebe9;
+      --success: #1f6f4a;
+      --success-soft: #e7f4ed;
+      --info: #1d4f82;
+      --info-soft: #e8f0f8;
+      --warning: #9a5b13;
+      --warning-soft: #fbf2e4;
+      --radius: 10px;
+      --radius-sm: 6px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      --font-serif: "Songti SC", "Noto Serif SC", "Source Han Serif CN", Georgia, serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    [data-theme="dark"] {
+      --bg: #141517;
+      --surface: #1d1f23;
+      --surface-muted: #26292e;
+      --border: #32363d;
+      --border-strong: #454a54;
+      --text: #e7e9ec;
+      --text-secondary: #b0b6c0;
+      --text-muted: #7e8591;
+      --accent: #df5b4f;
+      --accent-hover: #ec7065;
+      --accent-soft: #36201e;
+      --success: #4eb885;
+      --success-soft: #1a3126;
+      --info: #629fde;
+      --info-soft: #1b2b3c;
+      --warning: #df9c46;
+      --warning-soft: #352919;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: var(--font-sans); line-height: 1.6; }
+    a { color: var(--accent); text-decoration: none; }
+    button, input, textarea, select { font-family: inherit; font-size: inherit; color: inherit; }
+
+    .app-shell { max-width: 1220px; margin: 0 auto; padding: 20px 18px 64px; }
+
+    /* Header */
+    .topbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 14px; padding-bottom: 16px; border-bottom: 1px solid var(--border); margin-bottom: 18px;
+    }
+    .brand h1 { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -0.01em; }
+    .brand p { margin: 4px 0 0; font-size: 13px; color: var(--text-secondary); }
+    .top-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+    /* Navigation Tabs */
+    .nav-tabs {
+      display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 20px;
+      background: var(--surface-muted); padding: 5px; border-radius: var(--radius);
+    }
+    .nav-tab {
+      border: none; background: transparent; padding: 8px 14px; border-radius: var(--radius-sm);
+      font-size: 13px; font-weight: 600; color: var(--text-secondary); cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+    .nav-tab:hover { color: var(--text); }
+    .nav-tab.active { background: var(--surface); color: var(--accent); border: 1px solid var(--border); }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 7px 13px; border-radius: var(--radius-sm); font-size: 13px; font-weight: 600;
+      border: 1px solid var(--border-strong); background: var(--surface); color: var(--text);
+      cursor: pointer; transition: background 0.15s, border-color 0.15s;
+    }
+    .btn:hover { background: var(--surface-muted); }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+    .btn-ghost { border-color: transparent; background: transparent; color: var(--text-secondary); }
+    .btn-ghost:hover { background: var(--surface-muted); color: var(--text); }
+    .btn-sm { padding: 5px 10px; font-size: 12px; }
+    .btn-success { background: var(--success); border-color: var(--success); color: #fff; }
+    .btn-info { background: var(--info); border-color: var(--info); color: #fff; }
+    .btn-warning { background: var(--warning); border-color: var(--warning); color: #fff; }
+
+    /* Layout helpers */
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .split-layout { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 18px; align-items: start; }
+    @media (max-width: 960px) {
+      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-3, .grid-2, .split-layout { grid-template-columns: 1fr; }
+    }
+
+    /* Cards & Surfaces */
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 16px 18px;
+    }
+    .card-muted { background: var(--surface-muted); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; }
+    .card-title { margin: 0 0 4px; font-size: 15px; font-weight: 700; }
+    .card-sub { margin: 0 0 12px; font-size: 12.5px; color: var(--text-secondary); }
+    .section-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
+    .section-head h2 { margin: 0; font-size: 17px; }
+
+    /* Stats */
+    .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; }
+    .stat-label { font-size: 12px; color: var(--text-muted); font-weight: 600; }
+    .stat-val { font-size: 24px; font-weight: 700; margin: 4px 0 2px; line-height: 1.2; }
+    .stat-val.accent { color: var(--accent); }
+    .stat-val.success { color: var(--success); }
+    .stat-caption { font-size: 12px; color: var(--text-secondary); }
+
+    /* Badges & Tags */
+    .badge {
+      display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px;
+      font-size: 11.5px; font-weight: 600; border: 1px solid transparent;
+    }
+    .badge-neutral { background: var(--surface-muted); color: var(--text-secondary); border-color: var(--border); }
+    .badge-accent { background: var(--accent-soft); color: var(--accent); }
+    .badge-success { background: var(--success-soft); color: var(--success); }
+    .badge-info { background: var(--info-soft); color: var(--info); }
+    .badge-warning { background: var(--warning-soft); color: var(--warning); }
+
+    /* Quote Typography */
+    .quote-block {
+      font-family: var(--font-serif); font-size: 15.5px; line-height: 1.75;
+      padding: 12px 14px; border-left: 3px solid var(--accent); background: var(--surface-muted);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0; margin: 8px 0 12px;
+    }
+
+    /* Form Controls */
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 12.5px; font-weight: 600; color: var(--text-secondary); margin-bottom: 5px; }
+    .input, .textarea, .select {
+      width: 100%; padding: 8px 10px; border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong); background: var(--surface); color: var(--text);
+      font-size: 13.5px; outline: none;
+    }
+    .input:focus, .textarea:focus, .select:focus { border-color: var(--accent); }
+    .textarea { min-height: 76px; resize: vertical; line-height: 1.55; }
+
+    /* Checklist & Habit Row */
+    .habit-item {
+      display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px;
+      border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface);
+      cursor: pointer; transition: border-color 0.15s, background 0.15s;
+    }
+    .habit-item:hover { border-color: var(--border-strong); }
+    .habit-item.done { background: var(--success-soft); border-color: var(--success); }
+    .habit-item input[type="checkbox"] { margin-top: 3px; accent-color: var(--success); width: 16px; height: 16px; cursor: pointer; }
+
+    /* Heatmap */
+    .heatmap-wrap { overflow-x: auto; padding-bottom: 4px; }
+    .heatmap-grid { display: grid; grid-template-columns: repeat(18, 16px); gap: 4px; width: max-content; }
+    .heat-cell {
+      width: 16px; height: 16px; border-radius: 3px; background: var(--surface-muted);
+      border: 1px solid var(--border); position: relative;
+    }
+    .heat-cell[data-level="1"] { background: #e8c5bf; border-color: #d8a39b; }
+    .heat-cell[data-level="2"] { background: #d17c72; border-color: #b85d52; }
+    .heat-cell[data-level="3"] { background: var(--accent); border-color: var(--accent); }
+    [data-theme="dark"] .heat-cell[data-level="1"] { background: #4c2724; border-color: #63332e; }
+    [data-theme="dark"] .heat-cell[data-level="2"] { background: #8f3c34; border-color: #a9473d; }
+
+    /* Article List */
+    .article-list { display: flex; flex-direction: column; gap: 8px; }
+    .article-item {
+      text-align: left; width: 100%; border: 1px solid var(--border); background: var(--surface);
+      border-radius: var(--radius-sm); padding: 10px 12px; cursor: pointer; transition: border-color 0.15s;
+    }
+    .article-item:hover { border-color: var(--border-strong); }
+    .article-item.selected { border-color: var(--accent); background: var(--accent-soft); }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { font-size: 12px; color: var(--text-muted); font-weight: 700; background: var(--surface-muted); }
+
+    /* Callout */
+    .callout {
+      padding: 12px 14px; border-radius: var(--radius-sm); border: 1px solid var(--border);
+      background: var(--info-soft); color: var(--text); font-size: 13.5px; margin-bottom: 16px;
+    }
+    .callout.warn { background: var(--warning-soft); }
+    .callout strong { display: block; margin-bottom: 3px; }
+
+    /* Code / Export Preview */
+    .pre-box {
+      font-family: var(--font-mono); font-size: 12.5px; line-height: 1.55;
+      background: var(--surface-muted); border: 1px solid var(--border); border-radius: var(--radius-sm);
+      padding: 12px; white-space: pre-wrap; max-height: 420px; overflow-y: auto;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed; bottom: 20px; right: 20px; background: var(--text); color: var(--surface);
+      padding: 10px 16px; border-radius: var(--radius-sm); font-size: 13px; font-weight: 600;
+      opacity: 0; pointer-events: none; transition: opacity 0.2s; z-index: 999;
+    }
+    .toast.show { opacity: 1; }
+
+    .hidden { display: none !important; }
+    .stack { display: flex; flex-direction: column; gap: 12px; }
+    .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .row-between { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+    .muted { color: var(--text-muted); font-size: 12.5px; }
+    .secondary { color: var(--text-secondary); font-size: 13px; }
+    .divider { height: 1px; background: var(--border); margin: 14px 0; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <h1>《毛选》问题驱动型精读与思维转化工作台</h1>
+        <p>融合“历史死局还原 + 建构性自我解释（SERT）+ SM-2 间隔提取 + 7 天现实靶子验证” · <span id="syncStatusText" class="badge badge-success" style="margin-left:4px;">本地数据已就绪</span></p>
+      </div>
+      <div class="top-actions">
+        <button class="btn btn-sm" id="btnToggleTheme" type="button">切换深色/浅色</button>
+        <button class="btn btn-sm" id="btnOpenSyncModal" type="button">跨页同步码</button>
+        <button class="btn btn-sm" id="btnExportJson" type="button">导出 JSON 备份</button>
+        <button class="btn btn-sm" id="btnImportJson" type="button">导入合并</button>
+        <input type="file" id="fileImportJson" accept=".json" class="hidden" />
+      </div>
+    </header>
+
+    <div id="syncPanel" class="card hidden" style="margin-bottom:16px;border-color:var(--accent);">
+      <div class="section-head">
+        <div>
+          <h2 style="margin:0;">跨网页 / 跨设备无损同步说明</h2>
+          <div class="muted">同域名（如在线网址更新版本）会自动继承浏览器 localStorage 里的全部修改；若你从本地文件切换过来或换了浏览器，可用下方“同步码”一键合并。</div>
+        </div>
+        <button class="btn btn-ghost btn-sm" id="btnCloseSyncPanel" type="button">收起</button>
+      </div>
+      <div class="grid-2">
+        <div>
+          <div class="field">
+            <label>方式 A：复制当前网页全部数据同步码（在旧网页点复制）</label>
+            <textarea id="syncExportBox" class="textarea" readonly style="min-height:92px;font-family:var(--font-mono);font-size:11.5px;"></textarea>
+          </div>
+          <button class="btn btn-primary btn-sm" id="btnCopySyncCode" type="button">一键复制同步码</button>
+        </div>
+        <div>
+          <div class="field">
+            <label for="syncImportBox">方式 B：粘贴旧网页同步码到这里，保留两边已有修改并合并</label>
+            <textarea id="syncImportBox" class="textarea" style="min-height:92px;font-family:var(--font-mono);font-size:11.5px;" placeholder="把在旧网页复制的同步码（或 JSON 备份文本）粘贴到这里..."></textarea>
+          </div>
+          <div class="row">
+            <button class="btn btn-success btn-sm" id="btnMergeSyncCode" type="button">智能合并导入（推荐，不丢现有内容）</button>
+            <button class="btn btn-sm" id="btnOverwriteSyncCode" type="button">完全覆盖恢复</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <nav class="nav-tabs" id="navTabs">
+      <button class="nav-tab active" data-tab="dashboard" type="button">今日打卡与方法论总览</button>
+      <button class="nav-tab" data-tab="plan" type="button">4 周 12 篇精读路线</button>
+      <button class="nav-tab" data-tab="notes" type="button">摘抄 · 解析 · 想法库</button>
+      <button class="nav-tab" data-tab="thoughts" type="button">独立想法记录</button>
+      <button class="nav-tab" data-tab="srs" type="button">间隔复习与主动提取实验室</button>
+      <button class="nav-tab" data-tab="target" type="button">现实靶子与一页纸复盘</button>
+    </nav>
+
+    <!-- TAB 1: DASHBOARD -->
+    <section id="tab-dashboard" class="tab-panel stack">
+      <div class="grid-4" id="dashboardStats"></div>
+
+      <div class="callout">
+        <strong>为什么普通读法无效，而本工作台这样设计？</strong>
+        认知科学实验（Hinze 等建构性提取研究、McNamara SERT 自我解释训练）证明：单纯“读 + 背金句 + 看别人解析”只能形成陈述性记忆，无法产生推理迁移；只有强制自己<strong>还原写作时的错误直觉、用自己的话拆解机制、自造 1 个现实应用案例、并在 7 天内做小规模验证</strong>，知识才会改写遇事直觉。
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="section-head">
+            <div>
+              <h2>今日打卡（<span id="todayDateLabel"></span>）</h2>
+              <div class="muted">每天不需要贪多，完成下面 4 个高杠杆微动作即可点亮今日热度</div>
+            </div>
+            <span class="badge badge-accent" id="todayScoreBadge">0 / 4 完成</span>
+          </div>
+          <div class="stack" id="dailyHabitsList"></div>
+          <div class="divider"></div>
+          <div class="field">
+            <label for="dailyNoteInput">今日一句话收获或“旧认知推翻记录”（写给未来的自己看）</label>
+            <textarea id="dailyNoteInput" class="textarea" placeholder="例：今天读《反对本本主义》，发现自己开会前总是只看二手汇报，明天找一线同学核实 1 个真实卡点。"></textarea>
+          </div>
+          <div class="row-between">
+            <span class="muted">勾选与笔记会自动保存在当前浏览器 localStorage</span>
+            <button class="btn btn-primary btn-sm" id="btnSaveDailyCheckin" type="button">保存今日打卡记录</button>
+          </div>
+        </div>
+
+        <div class="stack">
+          <div class="card">
+            <div class="section-head">
+              <div>
+                <h2>90 天精读与行动热力图</h2>
+                <div class="muted">浅红 = 1-2 项，中红 = 3 项，深红 = 4 项全满（包含现实行动）</div>
+              </div>
+              <span class="badge badge-neutral" id="streakBadge">连续 0 天</span>
+            </div>
+            <div class="heatmap-wrap">
+              <div class="heatmap-grid" id="heatmapGrid"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="section-head">
+              <div>
+                <h2>当前绑定“现实靶子”速览</h2>
+                <div class="muted">带着具体难题读《毛选》，而不是空对空</div>
+              </div>
+              <button class="btn btn-sm" type="button" onclick="switchTab('target')">编辑靶子</button>
+            </div>
+            <div id="dashboardTargetSummary"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <h2>最大化阅读效果的 6 大跨学科方法（已嵌入本系统每个环节）</h2>
+            <div class="muted">综合历史场景还原、分析阅读法、SERT 自我解释、建构性提取、SM-2 间隔复习与事前验尸</div>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:170px;">专业方法来源</th>
+                <th style="width:240px;">核心原理</th>
+                <th>在本网页中的落地动作</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>历史死局还原法</strong><br><span class="muted">哈佛案例教学法</span></td>
+                <td>只看正确结论会陷入“事后诸葛亮”；必须先站在当年信息不全的约束下推演普通人的直觉错法。</td>
+                <td>每篇导读先列“当时谁错在哪、普通人为什么会被诱惑”，强迫你先做一次决策对比。</td>
+              </tr>
+              <tr>
+                <td><strong>SERT 自我解释训练</strong><br><span class="muted">McNamara 认知阅读</span></td>
+                <td>深度理解源于补全文本省略的因果链（Bridging Inference）与监测自己能否推理（JOI）。</td>
+                <td>摘抄卡片内置“机制解析（边界与前提）”和“自我推理测试”，禁止只贴原句不写推理。</td>
+              </tr>
+              <tr>
+                <td><strong>建构性提取效应</strong><br><span class="muted">Hinze 等记忆迁移实验</span></td>
+                <td>背他人举例几乎不提升迁移；只有“学习者自己构造新案例”才能显著提高真实问题解决率。</td>
+                <td>每条摘抄强制设置“自造现实迁移例”字段，复习实验室也要求当场想出新场景再对照。</td>
+              </tr>
+              <tr>
+                <td><strong>SM-2 间隔重复算法</strong><br><span class="muted">记忆科学 / Anki 核心</span></td>
+                <td>按遗忘曲线动态调整复习间隔（1天 → 3天 → 6天 → 15天+），集中火力消灭薄弱点。</td>
+                <td>「间隔复习实验室」为每条摘抄自动维护记忆间隔，支持 4 档反馈实时重排到期日。</td>
+              </tr>
+              <tr>
+                <td><strong>主题阅读（Syntopical）</strong><br><span class="muted">艾德勒《如何阅读一本书》</span></td>
+                <td>打破按卷次通读，围绕同一命题（如“怎么调查”“怎么分清敌友”）横跨多篇对比。</td>
+                <td>4 周计划按“立靶子→调查与利益→认识与矛盾→战略阶段→组织学风”专题编排。</td>
+              </tr>
+              <tr>
+                <td><strong>WOOP + 事前验尸</strong><br><span class="muted">执行心理学 / Gary Klein</span></td>
+                <td>不检验的认知等于零；提前设想方案会怎么死，再用 7 天小实验获取现实误差反馈。</td>
+                <td>「现实靶子与一页纸复盘」内置主要矛盾锁定、事前验尸与 7 天结果误差复盘。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: 4-WEEK PLAN -->
+    <section id="tab-plan" class="tab-panel hidden stack">
+      <div class="row-between">
+        <div>
+          <h2 style="margin:0;">4 周 12 篇阶梯精读地图</h2>
+          <div class="muted">建议按第 1 周到第 4 周顺序推进；点击左侧篇目查看“写作死局 + 工具边界 + 关联原句 + 一键记笔记”</div>
+        </div>
+        <div class="row" id="weekFilterRow">
+          <button class="btn btn-sm btn-primary" data-week="all" type="button">全部 (12)</button>
+          <button class="btn btn-sm" data-week="1" type="button">第 1 周 · 立靶与调查</button>
+          <button class="btn btn-sm" data-week="2" type="button">第 2 周 · 认识与矛盾</button>
+          <button class="btn btn-sm" data-week="3" type="button">第 3 周 · 战略与阶段</button>
+          <button class="btn btn-sm" data-week="4" type="button">第 4 周 · 学风与领导</button>
+        </div>
+      </div>
+
+      <div class="split-layout">
+        <div class="article-list" id="articleList"></div>
+        <div class="card" id="articleDetailPane"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: NOTES & EXCERPTS -->
+    <section id="tab-notes" class="tab-panel hidden stack">
+      <div class="grid-2" style="grid-template-columns: 420px minmax(0, 1fr);">
+        <div class="card">
+          <div class="section-head">
+            <div>
+              <h2 id="noteFormTitle">新建 5 段式精读摘抄卡片</h2>
+              <div class="muted">不是单纯剪贴语录，而是写下“原句 + 死局 + 机制 + 想法 + 迁移例”</div>
+            </div>
+            <button class="btn btn-ghost btn-sm hidden" id="btnCancelEditNote" type="button">取消编辑</button>
+          </div>
+          <form id="noteForm">
+            <input type="hidden" id="noteEditId" />
+            <div class="field">
+              <label for="noteArticle">所属篇目</label>
+              <select id="noteArticle" class="select"></select>
+            </div>
+            <div class="field">
+              <label for="noteQuote">1. 原文句子摘抄（精准原文）</label>
+              <textarea id="noteQuote" class="textarea" placeholder="抄录打动你或直接击中问题本质的原句..." required></textarea>
+            </div>
+            <div class="field">
+              <label for="noteContext">2. 写作死局与反直觉背景（当时大家容易错在哪？）</label>
+              <textarea id="noteContext" class="textarea" placeholder="如果当时我是普通当事人，为什么会觉得错误方案更合理？"></textarea>
+            </div>
+            <div class="field">
+              <label for="noteAnalysis">3. 句子解析（作者换了哪把尺子？适用前提与边界是什么？）</label>
+              <textarea id="noteAnalysis" class="textarea" placeholder="用自己的话拆解因果机制，并注明什么情况下不能乱套用..." required></textarea>
+            </div>
+            <div class="field">
+              <label for="noteThought">4. 我的想法与旧认知冲突（推翻了哪条固执想法？）</label>
+              <textarea id="noteThought" class="textarea" placeholder="这段话让我意识到我以前在哪件事上太天真或太教条？"></textarea>
+            </div>
+            <div class="field">
+              <label for="noteTransfer">5. 自造现实迁移例（必须绑定我当前的工作/生活问题）</label>
+              <textarea id="noteTransfer" class="textarea" placeholder="套用到我的现实靶子上，下周我要改掉哪一个具体动作？"></textarea>
+            </div>
+            <div class="field">
+              <label for="noteTags">方法论标签（空格或逗号分隔）</label>
+              <input id="noteTags" class="input" placeholder="如：主要矛盾 一手调查 利益格局 阶段判断" />
+            </div>
+            <div class="row-between">
+              <label class="row" style="font-size:12.5px; cursor:pointer;">
+                <input type="checkbox" id="noteInSrs" checked style="accent-color:var(--accent);" />
+                同时加入 SM-2 间隔复习库
+              </label>
+              <button class="btn btn-primary" type="submit">保存精读卡片</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="stack">
+          <div class="card">
+            <div class="row-between" style="gap:10px;">
+              <div class="row" style="flex:1; min-width:220px;">
+                <input id="noteSearchInput" class="input" placeholder="搜索原句、解析、想法、标签或迁移案例..." style="flex:1;" />
+                <select id="noteFilterArticle" class="select" style="width:190px;">
+                  <option value="all">全部篇目</option>
+                </select>
+                <select id="noteFilterOrigin" class="select" style="width:130px;">
+                  <option value="all">全部来源</option>
+                  <option value="custom">仅看我的笔记</option>
+                  <option value="preset">预置精读示范</option>
+                </select>
+              </div>
+              <button class="btn btn-sm" id="btnExportMarkdown" type="button">导出 Markdown 笔记</button>
+            </div>
+          </div>
+          <div id="notesFeed" class="stack"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3.5: STANDALONE THOUGHTS -->
+    <section id="tab-thoughts" class="tab-panel hidden stack">
+      <div class="callout">
+        <strong>为什么需要“独立想法记录”？（卡片盒笔记法 Zettelkasten 原理）</strong>
+        很多真正改变思维的火花，往往出现在读完一整篇之后、开会途中、或者复盘踩坑的瞬间——这时不一定有某句特定原文可以摘抄。先把“认知推翻”“跨篇串联”“现实观察”快速记下来，日后再按需置顶或升级成正式精读卡片。
+      </div>
+
+      <div class="grid-2" style="grid-template-columns: 420px minmax(0, 1fr);">
+        <div class="card">
+          <div class="section-head">
+            <div>
+              <h2 id="thoughtFormTitle">记一条独立想法 / 灵感随笔</h2>
+              <div class="muted">不强求绑定原句，随时捕捉反常识洞察与跨篇联系</div>
+            </div>
+            <button class="btn btn-ghost btn-sm hidden" id="btnCancelEditThought" type="button">取消编辑</button>
+          </div>
+          <form id="thoughtForm">
+            <input type="hidden" id="thoughtEditId" />
+            <div class="field">
+              <label for="thoughtType">想法性质（按认知价值分类）</label>
+              <select id="thoughtType" class="select">
+                <option value="overturn">认知推翻（推翻了我以前的错觉/偏见）</option>
+                <option value="synthesis">跨篇串联（把多篇文章的方法论连成体系）</option>
+                <option value="observation">现实观察（在工作/生活事件中印证了规律）</option>
+                <option value="action_idea">行动灵感（准备拿去试的新策略/话术）</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="thoughtArticle">关联篇目（可选）</label>
+              <select id="thoughtArticle" class="select"></select>
+            </div>
+            <div class="field">
+              <label for="thoughtTitle">一句话命题 / 标题（选填，留空则自动截取正文）</label>
+              <input id="thoughtTitle" class="input" placeholder="例：以前以为推进慢是沟通态度问题，其实是成本收益错配" />
+            </div>
+            <div class="field">
+              <label for="thoughtBody">想法正文（自由推演、自问自答或随笔记录）</label>
+              <textarea id="thoughtBody" class="textarea" style="min-height:130px;" placeholder="写下你此刻想通了什么、哪里还存在疑惑、或者和哪段现实经历产生了碰撞..." required></textarea>
+            </div>
+            <div class="field">
+              <label for="thoughtTrigger">触发场景 / 下次行动提醒（选填）</label>
+              <input id="thoughtTrigger" class="input" placeholder="例：下次开跨部门协调会前 5 分钟先看一眼这条" />
+            </div>
+            <div class="field">
+              <label for="thoughtTags">标签（空格或逗号分隔）</label>
+              <input id="thoughtTags" class="input" placeholder="例：思考随笔 利益拆解 反直觉" />
+            </div>
+            <div class="row-between">
+              <label class="row" style="font-size:12.5px; cursor:pointer;">
+                <input type="checkbox" id="thoughtPinned" style="accent-color:var(--accent);" />
+                置顶这条重要想法
+              </label>
+              <button class="btn btn-primary" type="submit">保存想法记录</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="stack">
+          <div class="card">
+            <div class="row-between" style="gap:10px;">
+              <div class="row" style="flex:1; min-width:220px;">
+                <input id="thoughtSearchInput" class="input" placeholder="搜索想法标题、正文、触发场景或标签..." style="flex:1;" />
+                <select id="thoughtFilterType" class="select" style="width:160px;">
+                  <option value="all">全部想法类型</option>
+                  <option value="overturn">认知推翻</option>
+                  <option value="synthesis">跨篇串联</option>
+                  <option value="observation">现实观察</option>
+                  <option value="action_idea">行动灵感</option>
+                </select>
+                <select id="thoughtFilterArticle" class="select" style="width:170px;">
+                  <option value="all">全部关联篇目</option>
+                </select>
+              </div>
+              <button class="btn btn-sm" id="btnExportThoughtsMd" type="button">导出想法 Markdown</button>
+            </div>
+          </div>
+          <div id="thoughtsFeed" class="stack"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: SPACED REPETITION LAB -->
+    <section id="tab-srs" class="tab-panel hidden stack">
+      <div class="grid-3">
+        <div class="stat-card">
+          <div class="stat-label">今日待复习卡片</div>
+          <div class="stat-val accent" id="srsDueCount">0</div>
+          <div class="stat-caption">到期需要主动回忆与造例的卡片</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">复习库总卡片</div>
+          <div class="stat-val" id="srsTotalCount">0</div>
+          <div class="stat-caption">预置经典句 + 你的自建精读卡</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">已巩固卡片（间隔 &ge; 6 天）</div>
+          <div class="stat-val success" id="srsMasteredCount">0</div>
+          <div class="stat-caption">进入长期程序性记忆的概念</div>
+        </div>
+      </div>
+
+      <div class="card" id="srsStageCard"></div>
+    </section>
+
+    <!-- TAB 5: TARGET & ONE-PAGE REVIEW -->
+    <section id="tab-target" class="tab-panel hidden stack">
+      <div class="grid-2">
+        <div class="card">
+          <div class="section-head">
+            <div>
+              <h2>1. 现实靶子设定与动态迭代</h2>
+              <div class="muted">《毛选》是解决难题的工具箱；在这里钉死你正在攻克的 1 个现实硬骨头</div>
+            </div>
+            <button class="btn btn-primary btn-sm" id="btnSaveTarget" type="button">保存靶子与推演</button>
+          </div>
+          <div class="field">
+            <label for="tgTitle">核心现实靶子（持续超过 1 个月未彻底解决的真实问题）</label>
+            <input id="tgTitle" class="input" placeholder="例：跨部门推动新规范始终卡顿 / 个人技术向业务架构转型卡壳" />
+          </div>
+          <div class="field">
+            <label for="tgGoal">期望结果与现实约束（手里真实筹码、时间与资源上限）</label>
+            <textarea id="tgGoal" class="textarea" placeholder="例：6 周内让 2 个核心业务组跑通新规范；但我没有跨部门人事权，只能靠价值交换。"></textarea>
+          </div>
+          <div class="field">
+            <label for="tgStakeholders">利益格局测绘（参考《中国社会各阶级的分析》：谁得利 / 谁受损 / 谁观望 / 谁是盟友）</label>
+            <textarea id="tgStakeholders" class="textarea"></textarea>
+          </div>
+          <div class="field">
+            <label for="tgPrimary">单一主要矛盾 &amp; 主动放弃的 3 件次要事（参考《矛盾论》）</label>
+            <textarea id="tgPrimary" class="textarea"></textarea>
+          </div>
+          <div class="field">
+            <label for="tgStage">当前阶段判定 &amp; 7 天最小验证动作（参考《论持久战》《实践论》）</label>
+            <textarea id="tgStage" class="textarea"></textarea>
+          </div>
+          <div class="field">
+            <label for="tgPremortem">事前验尸（假设 2 周后这事彻底黄了，最可能死在哪 2 个坑？）</label>
+            <textarea id="tgPremortem" class="textarea"></textarea>
+          </div>
+        </div>
+
+        <div class="stack">
+          <div class="card">
+            <div class="section-head">
+              <div>
+                <h2>2. 7 天行动误差复盘记录（《实践论》闭环）</h2>
+                <div class="muted">不写“继续努力”，只记录“哪条判断对了、哪条看错了、漏了什么一手事实”</div>
+              </div>
+            </div>
+            <div class="field">
+              <label for="rvActionDone">本周实际执行的动作</label>
+              <input id="rvActionDone" class="input" placeholder="例：停止全员宣讲，改为帮故障最多的组写了 1 个自动校验脚本" />
+            </div>
+            <div class="field">
+              <label for="rvFeedback">现实反馈与认知误差（预期 vs 现实）</label>
+              <textarea id="rvFeedback" class="textarea" placeholder="例：对方组长其实愿意配合，卡点不是态度，而是测试环境数据缺权限；我之前把“环境阻塞”误判成了“人不想配合”。"></textarea>
+            </div>
+            <div class="row-between">
+              <span class="muted">每次复盘都会沉淀到下方时间线</span>
+              <button class="btn btn-primary btn-sm" id="btnAddReviewLog" type="button">记录本次复盘</button>
+            </div>
+            <div class="divider"></div>
+            <div id="reviewLogList" class="stack"></div>
+          </div>
+
+          <div class="card">
+            <div class="section-head">
+              <div>
+                <h2>3. 一键生成 Markdown 复盘档案</h2>
+                <div class="muted">包含当前靶子、已完成的打卡统计与你的精读卡片汇总</div>
+              </div>
+              <button class="btn btn-sm" id="btnCopyReport" type="button">复制 Markdown</button>
+            </div>
+            <div class="pre-box" id="markdownPreview"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = 'maoxuan_hub_v1';
+
+    const DAILY_HABITS = [
+      { id: 'h_read', title: '精读原文 15-30 分钟', desc: '先看本篇写作年份与历史死局，再逐段啃原文（拒绝只看二手短视频）' },
+      { id: 'h_intuition', title: '还原 1 个“当年普通人的错误直觉”', desc: '问自己：如果当时没有后见之明，我为什么也会选错？' },
+      { id: 'h_card', title: '沉淀 1 条“5 段式精读卡”或完成当日复习卡', desc: '必须包含自己编造的现实案例，不能只粘贴金句' },
+      { id: 'h_action', title: '对“现实靶子”推进 1 个微调查或验证动作', desc: '找 1 个当事人核实假设，或落地 1 个小步调整' },
+    ];
+
+    const ARTICLES = [
+      {
+        id: 'art_fandui_benben',
+        week: 1,
+        days: '第 1-2 天',
+        volume: '第一卷 · 1930年5月',
+        title: '反对本本主义',
+        coreTool: '一手事实核查 + 调查即决策',
+        dilemma: '红四军内部部分同志习惯直接照搬上级指示或书本条文做决策，不愿下沉到农村调查田地、债务与基层武装实际情况，导致政策水土不服。',
+        howToRead: '重点读第一、二、七节（调查的技术）。看作者为什么把“没有调查就没有发言权”说成天经地义，并特别注意第七节开列的调查技术清单。',
+        misuseWarning: '误区：把“调查研究”理解成发问卷、走马观花听汇报。真正的调查必须带着“要解决的具体问题”去找一线利益相关者，甚至要查到账本、工时和具体数字。',
+        drillPrompt: '列出你当前难题里 3 个“我一直以为如此，但其实没亲自找一线当事人核实过”的假设。',
+        presetSummary: {
+          headline: '一切正确决策都产生于带着问题的一手调查末尾，绝不产生于照搬本本的先头。',
+          outline: [
+            '提出铁律：没有调查，没有发言权；未调查的议论一定是瞎说一顿。',
+            '定义调查本质：调查就是“十月怀胎”，解决问题就是“一朝分娩”，结论在调查末尾不在先头。',
+            '批判本本主义：无论“上级指示”还是经典著作，不结合当地实际就机械执行，结果不是机会主义就是盲动主义。',
+            '给出调查技术：不是听新奇故事或挂狗肉账，而是围绕政治经济状况与各阶级关系做结构化盘点（如群众斗争、反动派、经济生活、土地占有）。',
+          ],
+          keyShift: '把“开会拍脑袋定方案 → 找理由佐证”颠倒为“先列问题下沉核实一手事实 → 让方案从事实里长出来”。',
+          blindspot: '最容易漏掉的是第七节的“调查目的与技术”：很多勤快人也做调研，但因为没有“切分利益关系与决策用途”的目标，查回来一堆碎故事依然无法决策。',
+        },
+      },
+      {
+        id: 'art_jieji_fenxi',
+        week: 1,
+        days: '第 3-5 天',
+        volume: '第一卷 · 1925年12月',
+        title: '中国社会各阶级的分析',
+        coreTool: '利益格局切分（敌 / 友 / 中间动摇派）',
+        dilemma: '党内当时存在两极错误：以陈独秀为代表的右倾只顾联手国民党上层而忽视农民；以张国焘为代表的“左”倾只看工人运动同样忽视农民与中间力量。双方都觉得自己力量太弱，却找不到同盟军。',
+        howToRead: '不要用道德滤镜看文中的阶级名词，重点学习作者怎么把一个含糊群体（比如小资产阶级）按“经济余缺、受损/得利方向”再拆成右翼、中间、左翼三层，并据此定争取策略。',
+        misuseWarning: '误区：把协作者简单二元化为“好人/坏人”“支持我/针对我”。人的态度往往由当下位置和激励机制决定，激励变了，立场就会分化。',
+        drillPrompt: '画一张你当前卡点涉及各方的利益矩阵：谁现在得利、谁承担改造成本、谁可被小利益争取？',
+        presetSummary: {
+          headline: '行动成败的首要问题不是喊什么口号，而是按经济利益准确分清敌、友与可争取的中间派。',
+          outline: [
+            '总纲发问：谁是敌人、谁是朋友是首要问题；过去成效甚少就是因为不能团结真正的朋友去攻击真正的敌人。',
+            '五层解剖：逐一按经济地位与受压迫/获利结构分析地主买办、民族资产阶级、小资产阶级、半无产阶级、无产阶级。',
+            '动态分化判断：指出民族资产阶级具有两面性（既受外资压迫又怕革命威胁自身），高潮时必然向左右分化。',
+            '精细分层示范：哪怕同属小资产阶级，也按“有余粮 / 勉强自给 / 生活下降”拆成三派，采取完全不同的争取方式。',
+          ],
+          keyShift: '彻底戒掉“好人坏人”的道德滤镜，改用“利益损益 + 缓冲垫厚度”预测各方在关键时刻会站在哪一边。',
+          blindspot: '容易忽略文中对“小资产阶级三层分化”的示范——现实中我们常把“业务方/客户/同事”当成铁板一块，其实内部诉求差异极大。',
+        },
+      },
+      {
+        id: 'art_guanxin_qunzhong',
+        week: 1,
+        days: '第 6-7 天',
+        volume: '第一卷 · 1934年1月',
+        title: '关心群众生活，注意工作方法',
+        coreTool: '利益绑定 + 闭环执行四步法',
+        dilemma: '第五次反“围剿”前夕前线吃紧，一部分基层干部只会发公文搞强制动员（如汀州市官僚主义），却不管老百姓缺盐、缺米、木桥坏了、生疮害病，导致动员越来越推不动。',
+        howToRead: '体会“长冈乡、才溪乡”的具体做法：作者如何把“柴米油盐的微小痛点”和“宏大的长期目标”连成同一根链条，最后四句“应该讨论，应该决定，应该实行，应该检查”是极硬核的执行闭环。',
+        misuseWarning: '误区：只讲宏大愿景和使命感，不帮协作者解决眼前哪怕一个具体痛点（卡点/工时/报酬/安全感）。',
+        drillPrompt: '我想推动别人配合的那件事，我先替他们解决了哪一个眼前的具体麻烦？',
+        presetSummary: {
+          headline: '宏大任务之所以推不动，往往是因为组织者回避解决协作者眼前最具体的切身痛点。',
+          outline: [
+            '破除伪对立：批驳把“革命战争任务”和“解决群众柴米油盐问题”对立起来的官僚主义看法。',
+            '树立标杆对比：用长冈乡、才溪乡主动帮群众修桥、救济缺米、看病等具体实事，对比汀州市只靠强迫命令的失效做法。',
+            '利益传导链：群众只有先切身感到你是代表他利益、和他呼吸相通的，才会真心接受更高的长期号召。',
+            '工作方法闭环：提出执行四步铁律——一切具体问题“应该讨论，应该决定，应该实行，应该检查”。',
+          ],
+          keyShift: '推不动别人时，先停止道德指责“别人不顾全大局”，转而检查自己是否把别人的眼前卡点放进了自己的议事日程。',
+          blindspot: '很多人只记住了“关心群众”的态度，却漏掉了结尾“讨论—决定—实行—检查”这四个缺一不可的督办闭环动作。',
+        },
+      },
+      {
+        id: 'art_shijianlun',
+        week: 2,
+        days: '第 8-10 天',
+        volume: '第一卷 · 1937年7月',
+        title: '实践论',
+        coreTool: '认知两次飞跃 + 十六字材料加工法',
+        dilemma: '1931–1934 年王明“左”倾教条主义照搬苏联城市暴动经验，给中国革命造成惨重损失；另一端是只凭局部狭隘经验拒绝抽象总结的经验主义。',
+        howToRead: '抓住三条主线：1) 感性到理性怎么跃迁（去粗取精、去伪存真、由此及彼、由表及里）；2) 为什么理性认识只完成了“不太重要的那一半”，必须再飞跃回实践；3) 没有一劳永逸的正确，只有“实践—认识—再实践—再认识”螺旋。',
+        misuseWarning: '误区：把“多干活”当成“实践”，却不做“十六字理性提炼”；或者方案写得极漂亮，却害怕小规模试错验证。',
+        drillPrompt: '把你正在做的事里收集到的零散反馈拿出来，删掉“粗”和“伪”，提炼出 1 条因果判断，并用 7 天小测试去验证它。',
+        presetSummary: {
+          headline: '认识不是一次性背出来的静态答案，而是“实践→加工提炼→再回到实践验证”的无穷上升螺旋。',
+          outline: [
+            '认识起点：一切真知来源于亲身变革现实的实践（直接经验与前人间接经验的结合）。',
+            '第一次飞跃（感性→理性）：感性认识只看到现象与外部联系，必须经“去粗取精、去伪存真、由此及彼、由表及里”加工，才抓得住本质规律。',
+            '第二次飞跃（理性→实践）：懂得规律只完成了“非十分重要的那一半”；只有拿回实践检验并改造现实，才算验证真理、完成认知。',
+            '双线批判：既反不屑实践、只搬理论的教条主义（左倾），也反停在局部经验不肯思考规律的经验主义（右倾）。',
+          ],
+          keyShift: '不再追求“想清楚 100% 再动手”，而是刻意把认知周期拆短：用 16 字法则快速总结 → 立刻用最小实践检验偏差。',
+          blindspot: '多数人只记得“实践出真知”，却忘了“如果只干不思考加工，10 年经验也只是重复 1 年；如果只思考不回实践检验，就是高级空想”。',
+        },
+      },
+      {
+        id: 'art_maodunlun',
+        week: 2,
+        days: '第 11-14 天',
+        volume: '第一卷 · 1937年8月',
+        title: '矛盾论',
+        coreTool: '主要矛盾定位 + 矛盾转化条件 + 对抗区分',
+        dilemma: '局势千头万绪、内外交困，教条主义者把不同性质的问题用同一个斗争模板乱套，抓不住重点，把可以内部批评解决的问题搞成鱼死网破。',
+        howToRead: '精读“内因外因”“矛盾特殊性”“主要矛盾与主要方面”“对抗不是矛盾斗争的一切形式”。注意：核心不是背概念，而是学会“什么时候其他矛盾必须暂时降到次要服从地位”。',
+        misuseWarning: '误区：列出一串“5 个都很重要的问题”，美其名曰“辩证看待”；真正的矛盾分析法逼你必须挑出“只要它一松、其余跟着松”的唯一主矛盾，并敢于暂时搁置次要问题。',
+        drillPrompt: '写出你难题里的 5 个障碍，只选 1 个作为主要矛盾，并明确写下未来 2 周决定暂不管的 3 件次要事。',
+        presetSummary: {
+          headline: '不同质的矛盾只能用不同质的方法解决；复杂局面中必须咬定唯一规定全局的主要矛盾。',
+          outline: [
+            '内因与外因：外因是变化的条件，内因是变化的根据，外因通过内因而起作用（温度能孵鸡蛋不能孵石头）。',
+            '矛盾特殊性（最核心方法）：分析事物必须分层研究过程、阶段、各矛盾及矛盾两方，严忌主观性、片面性、表面性。',
+            '主要矛盾与主要方面：复杂过程必有 1 个主要矛盾规定或影响其他矛盾；事物性质由占支配地位的主要方面决定，且主次会随条件转化。',
+            '同一性与斗争性、对抗区分：转化需要现实条件；“对抗”只是矛盾斗争的一种形式，非对抗性矛盾切忌用过火的对抗手段处理。',
+          ],
+          keyShift: '放弃“既要又要还要”的平行清单，逼自己在任何复杂问题里只认 1 个决定全局的主要矛盾，并对不同性质的问题匹配不同手段。',
+          blindspot: '最容易忽视的是“矛盾同一性的现实条件”和“对抗只是斗争的一种形式”——前者防止空想奇迹，后者防止把内部协同分歧搞成死敌。',
+        },
+      },
+      {
+        id: 'art_xingxing_zhihuo',
+        week: 3,
+        days: '第 15-16 天',
+        volume: '第一卷 · 1930年1月',
+        title: '星星之火，可以燎原',
+        coreTool: '悲观与盲动双向纠偏 + 根据地扎根',
+        dilemma: '井冈山与赣南处于敌强我弱的苦战期，林彪等部分同志产生“红旗到底打得多久”的悲观情绪，也有人主张不做根据地建设、靠流寇式游击撞大运。',
+        howToRead: '看作者是怎么反驳悲观论的：不是靠打鸡血喊“一定会赢”，而是冷峻拆解半殖民地中国统治阶级内部必然长期混战、基层经济与农民矛盾必将持续激化的结构性理由。',
+        misuseWarning: '误区：把这篇文章当成单纯的乐观励志散文。真正要学的是“看透底层结构供需矛盾”，区分“短期局部逆风”和“长期结构性机会”，并拒绝浮萍式的流寇打法（要建自己的稳固基本盘）。',
+        drillPrompt: '在你当前所处的行业或岗位里，哪些是别人没注意到的结构性长期痛点？你的“可积累基本盘（根据地）”是什么？',
+        presetSummary: {
+          headline: '逆风期真正的信心不来自盲目打鸡血，而来自看清对手内部结构性裂痕并坚持建设可复利的基本盘。',
+          outline: [
+            '直面两种错误：既批评因敌强我弱产生的悲观动摇，也否定没有稳固阵地、到处漂泊撞大运的“单纯流动游击（流寇主义）”。',
+            '结构性推理：从帝国主义争夺与军阀必然长期混战、农村赋税租息激化等底层矛盾出发，论证红色割据区域不仅能存在而且必将扩大。',
+            '战略路线落地：确立“有根据地、有计划建设政权、深入土地革命、波浪式推进”的稳扎稳打模式，而不是赌一次全胜的冒险。',
+          ],
+          keyShift: '当别人只盯着眼前的局部得失悲观或焦躁时，学会往下看一层：支撑长期趋势的底层矛盾是在缓解还是在激化？同时拒绝没有积累的游击打法。',
+          blindspot: '很多人只记住了标题的浪漫乐观，却忽略了正文核心是严密的“半殖民地多帝国主义争夺导致缝隙”的结构分析，以及对“根据地建设”的死磕。',
+        },
+      },
+      {
+        id: 'art_lun_chijiuzhan',
+        week: 3,
+        days: '第 17-19 天',
+        volume: '第二卷 · 1938年5月',
+        title: '论持久战（重点读阶段论与主动权）',
+        coreTool: '四要素消长推演三阶段 + 弱势争取主动权',
+        dilemma: '抗战爆发初期，国内弥漫两种情绪：看到日军装备精良就悲观投降的“亡国论”，以及幻想外援或打一两次胜仗就迅速反攻的“速胜论”。',
+        howToRead: '重点看作者如何用“敌强我弱、敌小我大、敌退步我进步、敌寡助我多助”四组矛盾推演出“战略防御—战略相持—战略反攻”三阶段，以及如何阐释“哪怕在弱势防御期，也可以在局部制造主动权”。',
+        misuseWarning: '误区：在不具备筹码的“防御/积蓄期”硬套“反攻决战期”的打法，或反过来在窗口打开时继续过度保守。',
+        drillPrompt: '给你的现状定性：处于防御积蓄期、相持拉锯期还是反攻突破期？当前阶段最该攒的筹码是什么？',
+        presetSummary: {
+          headline: '用双方基本约束要素的动态消长预判长周期阶段，并在整体弱势中通过局部优势主动造势。',
+          outline: [
+            '双线批驳：拆穿只看武器强弱的“亡国论”与脱离实力幻想速胜的“速胜论”。',
+            '四对基本矛盾：敌强我弱决定持久与防御；敌小我大、敌退步我进步、敌寡助我多助决定最终反转可能。',
+            '三阶段演进：推演“敌之战略进攻我之战略防御 → 敌之战略保守我之准备反攻（相持） → 我之战略反攻敌之战略退却”。',
+            '主动权与能动性：弱势不等于只能被动挨打，“战略的持久战”可以通过战役和战斗的“速决战、外线进攻”把局部主动权抢回来。',
+          ],
+          keyShift: '不在低谷期要求自己立刻打出巅峰期的结果；明确自己当下所处阶段，把全部动作对齐“攒够下一阶段所需的筹码”。',
+          blindspot: '最容易漏掉“战略内线中的战役外线速决”——整体是持久战，但具体到单次小任务/小谈判，却要集中力量速战速决，不能拖成消耗战。',
+        },
+      },
+      {
+        id: 'art_zhanlue_wenti',
+        week: 3,
+        days: '第 20-21 天',
+        volume: '第一卷 · 1936年12月',
+        title: '中国革命战争的战略问题（节选）',
+        coreTool: '全局关照 + 集中优势兵力各个歼灭',
+        dilemma: '第五次反“围剿”时博古、李德推行“全线抵御、分兵把口、两个拳头打人”，结果处处设防处处薄弱，丢失苏区被迫长征。',
+        howToRead: '重点读第一章“如何研究战争”（着眼特点与全局、反对只见局部一格棋的“一着失误全盘皆输”）和第五章“战略防御”中集中兵力打歼灭战的思想。',
+        misuseWarning: '误区：把“集中兵力”理解成喊口号加班，其实集中兵力的前提是**敢于在非关键战线战略放弃或忍受局部损失**。',
+        drillPrompt: '如果下周你必须砍掉 40% 的低价值并行任务，把省下来的精力和时间全部砸在 1 个关键点上，你会砍掉哪几件事？',
+        presetSummary: {
+          headline: '一切局部动作必须服从全局棋盘；以少胜多的关键在于敢于局部忍痛放弃，换取关键一点的绝对兵力优势。',
+          outline: [
+            '着眼特点与规律：一般战争规律不能直接照搬，必须研究此时此地特殊规律，且随阶段动态发展。',
+            '全局决定局部：懂得全局性东西才能用好局部；哪怕局部全赢，只要全局关键一着失算，全盘皆输。',
+            '积极防御与诱敌深入：在强敌面前硬顶（消极防御）必败，必须敢于暂时放弃部分坛坛罐罐、创造有利战机后再打。',
+            '集中兵力各个歼灭：反对“全线防御、两个拳头打人”，宁可伤其十指不如断其一指，打完一个再转打下一个。',
+          ],
+          keyShift: '从“所有指标都要守住、样样都想兼顾”切换到“计算全局承重墙，主动让非关键点失分，把兵力压成 5:1 打穿核心节点”。',
+          blindspot: '人人都爱说“集中优势兵力”，但很少人愿意接受它的前置代价：你必须公开承认某些次要战线这周就是不保了。',
+        },
+      },
+      {
+        id: 'art_gaizao_xuexi',
+        week: 4,
+        days: '第 22-23 天',
+        volume: '第三卷 · 1941年5月',
+        title: '改造我们的学习',
+        coreTool: '实事求是（靶向研究现实）vs 主观主义学风',
+        dilemma: '延安时期不少干部背得出马列词句和古希腊历史，却对中国近百年史、当地物价民生和真实敌情一问三不知，研究脱离实际应用。',
+        howToRead: '精读作者对“实事求是”的精准定义（“实事”是客观存在的事物，“是”是内部联系即规律，“求”是去研究），以及“有的放矢”的比喻。',
+        misuseWarning: '误区：以“学习很努力、看了很多书/课”掩盖“从来没有用这些理论去解剖一个真实的现实问题”。',
+        drillPrompt: '检查自己过去 3 个月学过的一套理论/课程：它到底解决了我现实中的哪支“矢（的）”？如果没有，问题出在哪？',
+        presetSummary: {
+          headline: '学习的唯一标尺是“有的放矢”——拿方法论之矢去射现实问题之的，而不是把书本背成华丽的装饰品。',
+          outline: [
+            '揭露三大脱离：不研究现状、不研究历史、只顾照搬抽象条文而忽略实际应用。',
+            '对比两种态度：主观主义态度（无的放矢、自以为是、只做表面文章）vs 马克思列宁主义态度（有的放矢、系统周密研究周围环境）。',
+            '重塑“实事求是”定义：实事=客观存在的一切事物，是=内部联系即规律性，求=我们去研究——彻底把它从道德词变成科学方法论。',
+          ],
+          keyShift: '停止用“读了多少本书、记了多少笔记”安慰自己，改用“有没有用它解剖过 1 个我自己的真实问题”来验收学习效果。',
+          blindspot: '最打脸也最容易回避的自检：我们每天刷大量信息、买课读书，很可能正处在文中讽刺的“言必称希腊，对自己的家底却一问三不知”的状态。',
+        },
+      },
+      {
+        id: 'art_fandui_ziyouzhuyi',
+        week: 4,
+        days: '第 24-25 天',
+        volume: '第二卷 · 1937年9月',
+        title: '反对自由主义',
+        coreTool: '团队内耗诊断清单（11 种低效行为照妖镜）',
+        dilemma: '抗日统一战线与队伍迅速扩大时期，党内出现当面不说背后乱说、事不关己高高挂起、只顾面子不讲原则等涣散风气，严重削弱执行力。',
+        howToRead: '把文中列举的“十一种表现”当成一份组织与个人行为体检表，一条条对照自己和所在团队平时开会、跨部门协作时的真实表现。',
+        misuseWarning: '误区：只拿这 11 条去指责同事，不拿来照自己；或把“讲原则”变成不会沟通的情绪化硬怼（要结合《矛盾论》非对抗性矛盾方法）。',
+        drillPrompt: '对照 11 条表现，写下你自己最近犯过最典型的 1 条（比如当面附和、背后吐槽，或明知不对却因怕麻烦不吱声），下次怎么改？',
+        presetSummary: {
+          headline: '以“十一种具体行为清单”精准画像组织内耗与个人涣散，把原则冲突摆到桌面上解决而非私下腐蚀信任。',
+          outline: [
+            '列举 11 种日常内耗表现：熟人面子不批评、当面不说背后乱说、事不关己高高挂起、命令不合己意就阳奉阴违、工作敷衍撞钟等。',
+            '解剖思想根源：小资产阶级自私性与把个人安逸置于集体/目标之上，把自由主义当“好人哲学”。',
+            '揭示真实后果：不是“小毛病”，而是像腐蚀剂一样瓦解团结、消磨意志、让真正干事的人心寒。',
+          ],
+          keyShift: '面对协作分歧不再“当面好好好、会后私下吐槽”，而是区分“对事不搞人身攻击”，当面把真实障碍和原则摊开对齐。',
+          blindspot: '很多人读这篇时全程都在脑海里给“讨厌的同事”对号入座，却忘了先照一照自己身上哪几条最严重。',
+        },
+      },
+      {
+        id: 'art_lingdao_fangfa',
+        week: 4,
+        days: '第 26-27 天',
+        volume: '第三卷 · 1943年6月',
+        title: '关于领导方法的若干问题',
+        coreTool: '一般号召与个别指导相结合 + 突破口复制法',
+        dilemma: '很多负责人习惯发一份群通知或定一个宏大 KPI（只有一般号召），却不亲自下场跟完 1 个标杆案例的落地细节（缺乏个别指导），导致制度永远停留在纸面。',
+        howToRead: '重点看“任何领导人员，凡不从下级个别单位的个别人员、个别事件取得具体经验者，必不能向一切单位作普遍的指导”，这是现代 MVP 试点与标杆复制的方法论原型。',
+        misuseWarning: '误区：没在 1 个最小单元跑通闭环之前，就急着全公司/全团队铺开推广。',
+        drillPrompt: '你想推的新做法，谁是你选定的“1 号试点单元”？在它跑通之前，要不要先把全面推广按住？',
+        presetSummary: {
+          headline: '一切有效的规模推进，都必须经过“一般号召 + 亲自解剖 1 个具体试点 + 提炼后再普遍指导”的双循环。',
+          outline: [
+            '两大原则合一：只发一般号召必流于空洞；必须和具体单位的个别深入指导结合起来。',
+            '解剖麻雀法：凡不从个别人员、个别事件亲自全程跑通拿到一手经验的人，没有资格给全局定通用指导。',
+            '从群众中来到群众中去：把一线分散的真实诉求集中加工成系统方案，再拿回去落地试行并检验。',
+            '中心工作串联：同一时间只能有 1 项中心工作统领全局，其余工作围绕它配合展开，不能多中心打架。',
+          ],
+          keyShift: '停止“写好完美制度立刻全员推行”的官僚幻觉，先找 1 个最痛也最愿意试的点亲自陪跑到底，跑通后再复制。',
+          blindspot: '容易被忽略的还有文末的“中心工作论”：同一时期不能同时开三四个优先级平齐的战役，否则执行层必然各自敷衍。',
+        },
+      },
+      {
+        id: 'art_yugong_yishan',
+        week: 4,
+        days: '第 28 天',
+        volume: '第三卷 · 1945年6月',
+        title: '愚公移山 + 4 周闭环总复盘',
+        coreTool: '长期主义定力 + 4 周现实靶子复盘验收',
+        dilemma: '七大闭幕时抗战胜利在望，但内战阴影与重建困局近在眼前；面对看似不可撼动的“两座大山”，全党需要清醒的长期准备与动员决心。',
+        howToRead: '读完短篇后，回到“现实靶子与一页纸复盘”页签，对照第 1 天写下的问题说明书，验收这 4 周你的真实判断、动作与反馈到底发生了什么可观察的变化。',
+        misuseWarning: '误区：把“愚公移山”理解成死磕不动脑筋的蛮干；前提是前三周已经做对了“利益拆解、主要矛盾定位与阶段匹配”。',
+        drillPrompt: '对比第 1 天和第 28 天，我对这个问题的看法和打法到底改变了什么？接下来 30 天的持续动作是什么？',
+        presetSummary: {
+          headline: '在看清底层结构、明确方法与阶段的前提下，把宏大困难拆解为“每天挖山不止”的可持续执行。',
+          outline: [
+            '定调与去幻想：在胜利前夜提醒全党清醒看到仍存在巨大阻力，不要寄希望于外部轻易赐予成功。',
+            '定义“挖山”机制：大困难之所以能被搬走，靠的不是一天奇迹，而是“只要目标与路径对，持续行动就会产生累加效应”，最终撬动更大范围的协作者（“感动上帝”）。',
+            '闭环自检：结合前三周学到的调查、主要矛盾和试点法，让长期坚持成为有反馈的复利，而不是重复错误动作。',
+          ],
+          keyShift: '把“等待环境变好/领导支持”的心态，转为“先动手挖掉眼前能搬动的第一筐土”，用真实进展吸引盟友加入。',
+          blindspot: '脱离前面 11 篇单看《愚公移山》容易变成纯鸡汤；放在第 4 周结尾，它的真义是“方向与方法做对之后的长期定力”。',
+        },
+      },
+    ];
+
+    const PRESET_NOTES = [
+      {
+        id: 'p_1',
+        origin: 'preset',
+        articleId: 'art_fandui_benben',
+        quote: '你对于那个问题不能解决么？那末，你就去调查那个问题的现状和它的历史吧！你完完全全调查明白了，你对那个问题就有解决的办法了。一切结论产生于调查情况的末尾，而不是在它的先头。',
+        context: '1930 年红四军内部有不少同志只凭脑子里的“本本”和上级文件下命令，开会靠拍脑袋辩论谁嗓门大，不愿花笨功夫查清楚本地田租、物价和群众真实态度。',
+        analysis: '核心机制：调查不是“收集材料证明我早已想好的结论”，而是把结论放在调查之后。“十月怀胎，一朝分娩”说明高质量判断必须建立在一手事实密度之上。前提边界：调查必须带具体问题清单，不能陷入无边界的信息收集拖延症。',
+        thought: '我以前做项目方案时，常常是先在脑子里定好解法，再去挑几条有利数据和反馈来“佐证”自己，结果上线后遇到真正一线卡点就完全失灵。',
+        transfer: '关于我目前推动的跨部门流程改造，下周不再开空泛对齐会，直接找 3 个每天执行旧流程的研发同学现场看他们操作 20 分钟，记下真实的耗时步骤。',
+        tags: ['一手调查', '反拍脑袋', '决策前置'],
+        createdAt: '2026-12-12',
+        inSrs: true,
+        srs: { reps: 0, interval: 1, ease: 2.5, due: '2026-12-12' },
+      },
+      {
+        id: 'p_2',
+        origin: 'preset',
+        articleId: 'art_fandui_benben',
+        quote: '迈开你的两脚，到你的工作范围的各部分各地方去走走，学个孔夫子的“每事问”，任凭什么才力小也能解决问题，因为你未出门时脑子是空的，归来时脑子已经不是空的了，已经载来了解决问题的各种必要材料，问题就是这样子解决了。',
+        context: '基层干部畏难情绪重，总觉得自己理论水平不高、能力不够，不敢独自处理复杂局面，只等着上面给标准答案。',
+        analysis: '破除了“聪明人靠天赋空想、普通人没法决策”的迷信：决策质量很多时候不取决于智商高低，而取决于脑子里装的是一手事实材料还是二手臆测。',
+        thought: '平时遇到陌生领域任务总想“再多看几篇干货文章再说”，其实是想逃避直接接触现场的摩擦成本。',
+        transfer: '面对不熟悉的新业务模块，先列出 5 个具体问题，直接约一线负责人“每事问”30 分钟，比自己闷头看两天旧文档管用十倍。',
+        tags: ['每事问', '一手材料'],
+        createdAt: '2026-12-12',
+        inSrs: true,
+        srs: { reps: 0, interval: 1, ease: 2.5, due: '2026-12-12' },
+      },
+      {
+        id: 'p_3',
+        origin: 'preset',
+        articleId: 'art_jieji_fenxi',
+        quote: '谁是我们的敌人？谁是我们的朋友？这个问题是革命的首要问题。中国过去一切革命斗争成效甚少，其基本原因就是因为不能团结真正的朋友，以攻击真正的敌人。',
+        context: '1925 年大革命时期，党内右倾只想顺从资产阶级上层、放弃农民，左倾只看产业工人、排斥所有中间阶层，都找不到最广大的同盟军。',
+        analysis: '核心尺度：在任何资源受限的多方博弈中，首要动作不是急着表态或冲锋，而是按“利益损益与诉求方向”测绘谁是核心盟友、谁是必须孤立的阻力、谁是可争取的中间派。',
+        thought: '过去推事总按“谁说话好听、谁和我关系好”来站队，忽视了真正决定配合度的是这件事落在对方头上到底是加分还是加负担。',
+        transfer: '重新盘点手头项目涉及的 4 个团队：把既得利益者、成本承担者和旁观者分开，优先设计一个让成本承担者也能顺手减负的接入方案。',
+        tags: ['利益格局', '敌友识别', '同盟军'],
+        createdAt: '2026-12-12',
+        inSrs: true,
+        srs: { reps: 0, interval: 1, ease: 2.5, due: '2026-12-12' },
+      },
+      {
+        id: 'p_4',
+        origin: 'preset',
+        articleId: 'art_jieji_fenxi',
+        quote: '这个小资产阶级内的各阶层虽然同处在小资产阶级经济地位，但有三个不同的部分。第一部分是有余钱剩米的……第二部分是在经济上大体上可以自给的……第三部分是生活下降的。',
+        context: '普通分析者习惯给一群人贴一个笼统标签（如“小资产阶级很软弱”），然后采取一刀切的政策。',
+        analysis: '展示了“分层切片”的高精度分析动作：看似同属一个群体，因为经济缓冲垫厚薄不同（有余粮 vs 勉强自给 vs 生活下降），在高压下的行为方向完全不同。',
+        thought: '我平时常抱怨“老员工都很保守”或“客户都不爱用新功能”，其实里面也分了至少三层，不能用同一个话术沟通所有人。',
+        transfer: '把“不愿配合的业务方”拆成三类：KPI 压力极大无暇顾及的、担心出错背锅的、单纯不会用新工具的，分别给完全不同的解法。',
+        tags: ['精细分层', '反标签化'],
+        createdAt: '2026-12-12',
+        inSrs: true,
+        srs: { reps: 0, interval: 1, ease: 2.5, due: '2026-12-12' },
+      },
+      {
+        id: 'p_5',
+        origin: 'preset',
+        articleId: 'art_guanxin_qunzhong',
+        quote: '一切这些群众生活上的问题，都应该把它提到自己的议事日程上。应该讨论，应该决定，应该实行，应该检查。要使广大群众认识我们是代表他们的利益的，是和他们呼吸相通的。',
+        context: '第五次反“围剿”战事吃紧时，不少干部以为“抓大事”就是只管征粮扩红，把群众缺米、修桥、治病当成微不足道的小事甚至搞强迫命令。',
+        analysis: '真正能动员大局的人，必须先帮协作者解决具体的“柴米油盐痛点”；同时“讨论→决定→实行→检查”四步闭环杜绝了只喊不查的形式主义。',
+        thought: '以前我总觉得别人应该“顾全大局”来支持我的项目，其实我从来没认真帮他们解决过日常工作里最烦的那个小卡点。',
+        transfer: '下次跨组推进前，先问清楚对方当下最头疼的一个手工重复劳动，用半天帮他们做个自动化小工具，再谈流程接入。',
+        tags: ['利益共同体', '执行四步闭环'],
+        createdAt: '2026-12-12',
+        inSrs: true,
+        srs: { reps: 0, interval: 1, ease: 2.5, due: '2026-12-12' },
+      },
+      {
+        id: 'p_6',
+        origin: 'preset',
+        articleId: 'art_shijianlun',
+        quote: '要完全地反映整个的事物，反映事物的本质，反映事物的内部规律性，就必须经过思考作用，将丰富的感觉材料加以去粗取精、去伪存真、由此及彼、由表及里的改造制作工夫，造成概念和理论的系统。',
+        context: '只停留在一线跑腿的经验主义者，虽然接触了大量现象，却从不做抽象提炼，换一个场景就抓瞎。',
+        analysis: '给出了感性经验升级为可迁移能力的“十六字工程化加工步骤”：去粗（过滤噪音）、去伪（核实真伪）、由此及彼（横向找关联）、由表及里（挖背后结构原因）。',
+        thought: '很多时候我每天忙得要死、聊了很多人，但从来没有停下来把聊天记录做过“去伪存真”和“由此及彼”的加工，所以经验一直在零散打转。',
+        transfer: '每周五花 20 分钟把本周踩坑和对话做“十六字加工”，只保留 1 条经得起跨项目复用的规律记在复盘本里。',
+        tags: ['十六字加工法', '经验提炼'],
+        createdAt: '2026-12-12',
+        inSrs: true,
+        srs: { reps: 0, interval: 1, ease: 2.5, due: '2026-12-12' },
+      },
+      {
+        id: 'p_7',
+        origin: 'preset',
+        articleId: 'art_shijianlun',
+        quote: '实践、认识、再实践、再认识，这种形式，循环往复以至无穷，而实践和认识之每一循环的内容，都比较地进到了高一级的程度。',
+        context: '很多人要么想在动手前就把一切算到百分之百完美（书斋规划），要么试错失败一次就否定整个方向。',
+        analysis: '认识的正确性不是一次成型，而是在“小步行动 → 观察偏差 → 修正认知 → 下一轮行动”的迭代螺旋里逼近真相的。不进入第二轮实践，就永远不知道第一轮理论错在哪。',
+        thought: '我经常在筹备阶段过度纠结完美方案，拖了三周还没跑出第一个真实样本，本质上是想用空想替代迭代。',
+        transfer: '定一条铁律：任何新想法超过 48 小时不出手测试，就必须砍成 1 个可在 3 天内拿到真实反馈的最小验证版本。',
+        tags: ['迭代闭环', '知行统一'],
+        createdAt: '2026-12-12',
+        inSrs: true,
+        srs: { reps: 0, interval: 1, ease: 2.5, due: '2026-12-12' },
+      },
+      {
+        id: 'p_8',
+        origin: 'preset',
+        articleId: 'art_maodunlun',
+        quote: '在复杂的事物的发展过程中，有许多的矛盾存在，其中必有一种是主要的矛盾，由于它的存在和发展规定或影响着其他矛盾的存在和发展。',
+        context: '面临多线危机时，平均分配精力去救十处火，结果每一处都因为力量不够而彻底失守。',
+        analysis: '判断主要矛盾的唯一标准不是“哪个看起来最吵闹”，而是“它是否规定或影响着其他矛盾”。一旦咬定主矛盾，就必须有勇气暂时把次要矛盾降到服从地位。',
+        thought: '我的待办清单里常年挂着十几件“重要且紧急”的事，每天都在救火，根本原因是我不敢承认其实只有 1 件事决定了全局。',
+        transfer: '每天早上只许圈出 1 个“只要推进它，其他 3 件事会自动变容易”的核心任务，上午未动完它之前绝不处理次要邮件和杂活。',
+        tags: ['主要矛盾', '优先级', '战略舍弃'],
+        createdAt: '2026-12-12',
+        inSrs: true,
+        srs: { reps: 0, interval: 1, ease: 2.5, due: '2026-12-12' },
+      },
+      {
+        id: 'p_9',
+        origin: 'preset',
+        articleId: 'art_maodunlun',
+        quote: '对抗是矛盾斗争的一种形式，而不是矛盾斗争的一切形式。……过火的斗争，显然是不适当的。',
+        context: '党内曾有人把思想路线分歧当成敌我对抗，搞残酷打击、无情斗争，结果把原本可以教育团结的同志推向对立面。',
+        analysis: '极容易被忽视的实战原则：先判断矛盾性质（内部非对抗 vs 外部对抗），再选解决手段。对非对抗性矛盾用对抗性手段，只会人为制造死敌。',
+        thought: '自己在技术方案评审或家人沟通中，有时明明只是目标一致、路径不同的非对抗分歧，一上头就用“否定对方动机”的对抗语气，把合作谈崩。',
+        transfer: '下次意见不合感到火气上来时，先停 3 秒自问：这是敌我矛盾还是协同路径分歧？如果是后者，先肯定共同目标再对齐约束条件。',
+        tags: ['矛盾性质', '沟通边界', '反过火'],
+        createdAt: '2026-12-12',
+        inSrs: true,
+        srs: { reps: 0, interval: 1, ease: 2.5, due: '2026-12-12' },
+      },
+      {
+        id: 'p_10',
+        origin: 'preset',
+        articleId: 'art_maodunlun',
+        quote: '研究问题，忌带主观性、片面性和表面性。所谓主观性，就是不知道客观地看问题……所谓片面性，就是不知道全面地看问题……所谓表面性，就是既不管矛盾总体的特点，也不管矛盾各方面的特点。',
+        context: '很多分析看似引经据典，实则只挑自己喜欢的单方面事实（只看局部树木不看森林），或者停在表面现象立刻下猛药。',
+        analysis: '“三忌”相当于一张思维自检滤网：主观（情绪/立场先入为主）、片面（只听一方汇报/只看收益不看成本）、表面（不拆内部机制就急着开药方）。',
+        thought: '复盘上次项目延期，我当时一口咬定是“开发效率低”（表面性+片面性），完全没看需求变更频率和上游接口稳定性。',
+        transfer: '重大判断发出前做一次“三忌核查”：我听取对立面的真实苦衷了吗（反片面）？我查过原始日志/数据了吗（反主观、表面）？',
+        tags: ['三忌自检', '系统分析'],
+        createdAt: '2026-12-12',
+        inSrs: true,
+        srs: { reps: 0, interval: 1, ease: 2.5, due: '2026-12-12' },
+      },
+      {
+        id: 'p_11',
+        origin: 'preset',
+        articleId: 'art_xingxing_zhihuo',
+        quote: '单纯的流动游击政策，不能完成促进全国革命高潮的任务，而朱德毛泽东式、方志敏式之有根据地的，有计划地建设政权的，深入土地革命的，扩大人民武装的路线……无疑义地是正确的。',
+        context: '面对强敌围剿，很多人只想“打一枪换一个地方”躲避正面压力，认为建根据地太慢太笨重。',
+        analysis: '“流寇打法”看似灵活，但没有可复利沉淀的基本盘，打十仗还是零积累；“根据地打法”虽然初期笨重，但每一分投入都在强化自身稳固生态和造血能力。',
+        thought: '我在职业成长中也常陷入“流寇思维”：哪个风口火就去蹭两天热点，两年下来没有任何一个可以持续复利沉淀的专业基本盘。',
+        transfer: '为自己选定 1 个“专业根据地”（可沉淀方法论+工具资产+信任背书的领域），把 70% 的业余精力固定投在能复利积累的资产上。',
+        tags: ['根据地思维', '反流寇', '复利基本盘'],
+        createdAt: '2026-12-12',
+        inSrs: true,
+        srs: { reps: 0, interval: 1, ease: 2.5, due: '2026-12-12' },
+      },
+      {
+        id: 'p_12',
+        origin: 'preset',
+        articleId: 'art_lun_chijiuzhan',
+        quote: '中国会亡吗？答复：不会亡，最后胜利是中国的。中国能够速胜吗？答复：不能速胜，抗日战争是持久战。',
+        context: '1938 年抗战初期，一边是“再打下去必亡”的恐日情绪，另一边是“台儿庄大捷后日本马上崩溃”的盲目乐观。',
+        analysis: '对抗短期情绪极化的办法，是把双方强弱拆成几项根本约束要素，看清“哪些要素短期占优、哪些要素随时间发酵”，从而在心理和资源配置上做好长期准备。',
+        thought: '每当做一件周期较长的转型或产品打磨时，前两个月没看到爆发就想放弃（亡国论），稍微有一点正反馈又以为马上要起飞（速胜论）。',
+        transfer: '给当前转型项目写清“阶段里程碑”：前 3 个月属于积蓄筹码的防御期，衡量标准不是爆发结果，而是关键基本功是否按周达标。',
+        tags: ['持久战', '阶段预期', '反情绪极化'],
+        createdAt: '2026-12-12',
+        inSrs: true,
+        srs: { reps: 0, interval: 1, ease: 2.5, due: '2026-12-12' },
+      },
+      {
+        id: 'p_13',
+        origin: 'preset',
+        articleId: 'art_zhanlue_wenti',
+        quote: '凡属带有照顾各方面和各阶段的性质的，都是战争的全局。……懂得了全局性的东西，就更会使用局部性的东西，因为局部性的东西是隶属于全局性的东西的。',
+        context: '许多指挥员战术上极勇敢，每战必争一城一池得失，但因为看不清全局棋盘，局部赢了反而被包饺子。',
+        analysis: '局部最优不等于全局最优。真正决定胜负的是“关照各阶段与各关联方”的全局视角；必要时为了全局主动放弃局部表面好看的分数。',
+        thought: '平时写代码或做运营，常在局部细节优化上消耗大量时间，结果整个业务链路卡在完全不同的上游瓶颈上。',
+        transfer: '接手任务前先花 15 分钟画“全链路草图”，标出上下游依赖和最大卡点，确认当前动作是不是真的服务于全局。',
+        tags: ['全局观', '局部服从全局'],
+        createdAt: '2026-12-12',
+        inSrs: true,
+        srs: { reps: 0, interval: 1, ease: 2.5, due: '2026-12-12' },
+      },
+      {
+        id: 'p_14',
+        origin: 'preset',
+        articleId: 'art_gaizao_xuexi',
+        quote: '“实事”就是客观存在着的一切事物，“是”就是客观事物的内部联系，即规律性，“求”就是我们去研究。我们要从国内外、省内外、县内外、区内外的实际情况出发，从其中引出其固有的而不是臆造的规律性。',
+        context: '延安整风前，部分学者和干部闭门造车，背诵外国经典却说不清自己根据地的物价和人口结构。',
+        analysis: '“实事求是”不是一句态度口号，而是一套极具体的操作定义：立足真实存在（实事）→ 研究内在因果（求）→ 提炼固有规律（是），严禁把主观愿望当成客观规律。',
+        thought: '我以前常把“实事求是”当成“要诚实”，其实它讲的是“研究规律的科学路径”，前提是先承认客观事实，哪怕它让你不舒服。',
+        transfer: '复盘任何失败项目时，禁止使用“运气不好/大家不重视”等词，逼自己写出客观数据（实事）和背后机制（是）。',
+        tags: ['实事求是', '学风改造'],
+        createdAt: '2026-12-12',
+        inSrs: true,
+        srs: { reps: 0, interval: 1, ease: 2.5, due: '2026-12-12' },
+      },
+      {
+        id: 'p_15',
+        origin: 'preset',
+        articleId: 'art_lingdao_fangfa',
+        quote: '任何领导人员，凡不从下级个别单位的个别人员、个别事件取得具体经验者，必不能向一切单位作普遍的指导。',
+        context: '一些管理者发完大而化之的通用文件后就当甩手掌柜，以为下面自然会执行到位，结果全线走样。',
+        analysis: '普遍规律必须从个别标杆解剖里长出来。哪怕在最小范围里亲自全程盯完 1 个完整闭环，得到的隐性知识（边缘问题、卡点、真实阻力）也远胜坐着写十页规范。',
+        thought: '过去写通用模板或制度总喜欢“一步到位覆盖所有场景”，结果别人拿到手根本用不起来，因为我自己都没亲自拿真实业务跑完一遍。',
+        transfer: '以后任何新工具或流程，必须自己亲手陪着 1 个真实用户跑完 1 遍全流程并修改完卡点，然后再推广给第 2 个人。',
+        tags: ['标杆试点', '一般与个别结合'],
+        createdAt: '2026-12-12',
+        inSrs: true,
+        srs: { reps: 0, interval: 1, ease: 2.5, due: '2026-12-12' },
+      },
+    ];
+
+    const PRESET_THOUGHTS = [
+      {
+        id: 'th_1',
+        origin: 'preset',
+        type: 'overturn',
+        articleId: 'art_fandui_benben',
+        title: '过去总把“讨论不出结果”归咎于大家不够聪明，其实是没有一手共同事实',
+        body: '开会扯皮两个小时毫无结论，通常不是参会者能力差或故意杠，而是所有人都在用自己脑补的二手假设辩论。把原本用于吵架的 30 分钟拿去查原始数据或问 1 个一线经手人，争论往往自动消失。',
+        trigger: '以后任何方案讨论僵持超过 20 分钟时，立刻叫停，改派两个人去拿一手证据。',
+        tags: ['开会防扯皮', '事实底座'],
+        pinned: true,
+        createdAt: '2026-12-12',
+      },
+      {
+        id: 'th_2',
+        origin: 'preset',
+        type: 'synthesis',
+        articleId: 'art_maodunlun',
+        title: '《阶级分析》+《矛盾论》+《持久战》其实是一套连续的三问决策链',
+        body: '读完这三篇突然串起来了：面对复杂局势，第一问“谁是朋友谁是阻力”（利益切片），第二问“这么多麻烦里哪一根绳拉动全局”（主要矛盾），第三问“现在该攒筹码还是决战”（阶段判断）。三问没答清就急着定 KPI，大概率是在错误方向上空转。',
+        trigger: '开启任何季度规划或重要新项目前，按这三问写一页立项草稿。',
+        tags: ['跨篇串联', '三问决策链'],
+        pinned: false,
+        createdAt: '2026-12-12',
+      },
+      {
+        id: 'th_3',
+        origin: 'preset',
+        type: 'observation',
+        articleId: 'art_guanxin_qunzhong',
+        title: '真正让人产生信任的不是宏大愿景，而是帮他省掉眼下最烦的 15 分钟',
+        body: '观察身边推进效率最高的合作方，从不先讲“行业趋势和战略意义”，而是先搞清楚对方当前最卡手的琐事并顺手帮他解决掉。共同利益一旦建立在具体小事上，后续大流程反而水到渠成。',
+        trigger: '向新合作方提需求前，先问一句“你们最近流程里最烦的手工活是什么？”',
+        tags: ['合作破冰', '具体利益'],
+        pinned: false,
+        createdAt: '2026-12-12',
+      },
+    ];
+
+    function todayStr() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function addDays(dateStr, days) {
+      const d = new Date(dateStr + 'T00:00:00');
+      d.setDate(d.getDate() + days);
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function defaultState() {
+      const today = todayStr();
+      const seededNotes = PRESET_NOTES.map((n) => ({
+        ...n,
+        createdAt: today,
+        srs: { ...n.srs, due: today },
+      }));
+      const seededThoughts = PRESET_THOUGHTS.map((t) => ({
+        ...t,
+        createdAt: today,
+      }));
+      return {
+        theme: 'light',
+        selectedArticleId: 'art_fandui_benben',
+        weekFilter: 'all',
+        articleProgress: {
+          art_fandui_benben: 'reading',
+        },
+        checkins: {},
+        notes: seededNotes,
+        thoughts: seededThoughts,
+        userSummaries: {},
+        deletedNoteIds: [],
+        deletedThoughtIds: [],
+        schemaVersion: 3,
+        target: {
+          title: '跨部门推动数据治理新规范，讲了 3 个月依然没人配合（请替换成你的真实问题）',
+          goal: '6 周内让 2 个核心业务组落地新规范；约束是我没有跨部门行政命令权，只能靠价值交换推动。',
+          stakeholders: '运维团队（受益方，减少排查故障）；业务研发（受损方，短期增加接入工时且无绩效加分）；产品经理（观望方）。',
+          primary: '主要矛盾：改造成本与收益错配（业务方付成本却没收益），而非“宣讲不够多”。未来 2 周主动放弃：全员周会宣讲、追着高层发通告、要求全量历史表一次性改造。',
+          stage: '处于“积蓄力量期（防御阶段）”。7 天行动：只找故障最多的 1 个业务组，用半天帮他们写好自动兼容脚本，用节省的工时换取试点。',
+          premortem: '最可能死在两个坑：1) 自己写的脚本在对方复杂分支里报错反而添乱；2) 对方真正卡的不是工时，而是缺少测试环境脱敏数据权限。',
+        },
+        reviews: [
+          {
+            id: 'rv_demo',
+            date: today,
+            action: '（示范复盘）停止全员宣讲，先找 1 个业务骨干聊了 20 分钟一手痛点',
+            feedback: '验证结果：原本以为研发是“态度抗拒”，聊完发现对方其实怕改表影响下周大促上线。调整为大促后再接入，先帮他们加只读监控告警。',
+          },
+        ],
+      };
+    }
+
+    function mergeStates(baseState, incoming) {
+      const def = defaultState();
+      const base = { ...def, ...(baseState || {}) };
+      const inc = incoming || {};
+
+      // Merge deleted IDs
+      const deletedNoteIds = Array.from(new Set([...(base.deletedNoteIds || []), ...(inc.deletedNoteIds || [])]));
+      const deletedThoughtIds = Array.from(new Set([...(base.deletedThoughtIds || []), ...(inc.deletedThoughtIds || [])]));
+
+      // Merge checkins without losing any day's habits or note
+      const checkins = { ...(base.checkins || {}) };
+      Object.entries(inc.checkins || {}).forEach(([day, rec]) => {
+        const cur = checkins[day] || { habits: [], note: '' };
+        const mergedHabits = Array.from(new Set([...(cur.habits || []), ...(rec?.habits || [])]));
+        const mergedNote = cur.note && rec?.note && cur.note !== rec.note
+          ? `${cur.note}\n${rec.note}`
+          : (cur.note || rec?.note || '');
+        checkins[day] = { habits: mergedHabits, note: mergedNote };
+      });
+
+      // Merge articleProgress (prefer more advanced status)
+      const rank = { unread: 0, reading: 1, output: 2, applied: 3 };
+      const articleProgress = { ...(base.articleProgress || {}) };
+      Object.entries(inc.articleProgress || {}).forEach(([artId, st]) => {
+        const curRank = rank[articleProgress[artId] || 'unread'] || 0;
+        const incRank = rank[st || 'unread'] || 0;
+        if (incRank >= curRank) articleProgress[artId] = st;
+      });
+
+      // Merge notes by id (preserve user-edited custom versions; keep new presets not deleted)
+      const noteMap = new Map();
+      (base.notes || []).forEach((n) => noteMap.set(n.id, n));
+      (inc.notes || []).forEach((n) => {
+        if (deletedNoteIds.includes(n.id)) return;
+        const existing = noteMap.get(n.id);
+        if (!existing || (n.origin === 'custom' && existing.origin !== 'custom')) {
+          noteMap.set(n.id, n);
+        }
+      });
+
+      // Merge thoughts by id
+      const thoughtMap = new Map();
+      (base.thoughts || []).forEach((t) => thoughtMap.set(t.id, t));
+      (inc.thoughts || []).forEach((t) => {
+        if (deletedThoughtIds.includes(t.id)) return;
+        const existing = thoughtMap.get(t.id);
+        if (!existing || (t.origin === 'custom' && existing.origin !== 'custom')) {
+          thoughtMap.set(t.id, t);
+        }
+      });
+
+      // Merge userSummaries (keep whichever has text / newer timestamp)
+      const userSummaries = { ...(base.userSummaries || {}) };
+      Object.entries(inc.userSummaries || {}).forEach(([artId, sumObj]) => {
+        const cur = userSummaries[artId];
+        const normalized = typeof sumObj === 'string' ? { text: sumObj, updatedAt: '' } : (sumObj || {});
+        if (!cur || (!cur.text && normalized.text) || ((normalized.updatedAt || '') > (cur.updatedAt || ''))) {
+          userSummaries[artId] = normalized;
+        }
+      });
+
+      // Merge reviews by id
+      const reviewMap = new Map();
+      (base.reviews || []).forEach((r) => reviewMap.set(r.id, r));
+      (inc.reviews || []).forEach((r) => {
+        if (!reviewMap.has(r.id)) reviewMap.set(r.id, r);
+      });
+
+      return {
+        ...def,
+        ...base,
+        ...inc,
+        schemaVersion: 3,
+        theme: inc.theme || base.theme || 'light',
+        selectedArticleId: inc.selectedArticleId || base.selectedArticleId || 'art_fandui_benben',
+        weekFilter: inc.weekFilter || base.weekFilter || 'all',
+        checkins,
+        articleProgress,
+        notes: Array.from(noteMap.values()),
+        thoughts: Array.from(thoughtMap.values()),
+        userSummaries,
+        deletedNoteIds,
+        deletedThoughtIds,
+        target: { ...def.target, ...(base.target || {}), ...(inc.target || {}) },
+        reviews: Array.from(reviewMap.values()),
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        const parsed = JSON.parse(raw);
+        const def = defaultState();
+        // Backup prior version snapshot before upgrading schema
+        if ((parsed.schemaVersion || 1) < 3) {
+          try {
+            localStorage.setItem(`${STORAGE_KEY}:backup_pre_v3`, raw);
+          } catch (e) {}
+        }
+        // Merge user's existing saved state ON TOP OF defaultState so newly added presets & fields appear while user modifications remain 100% intact
+        return mergeStates(def, parsed);
+      } catch (e) {
+        return defaultState();
+      }
+    }
+
+    let state = loadState();
+    let srsRevealed = false;
+    let srsCurrentNoteId = null;
+
+    function updateSyncStatusBadge() {
+      const el = document.getElementById('syncStatusText');
+      if (!el) return;
+      const days = Object.values(state.checkins || {}).filter((c) => (c.habits || []).length > 0).length;
+      const customN = (state.notes || []).filter((n) => n.origin === 'custom').length;
+      const customT = (state.thoughts || []).filter((t) => t.origin === 'custom').length;
+      const sumCnt = Object.values(state.userSummaries || {}).filter((s) => s && (s.text || '').trim()).length;
+      el.textContent = `已自动保存本地数据（${days} 天打卡 · ${customN} 自建卡 · ${customT} 想法 · ${sumCnt} 篇总结）`;
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+      updateSyncStatusBadge();
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // Theme
+    function applyTheme() {
+      document.documentElement.setAttribute('data-theme', state.theme === 'dark' ? 'dark' : 'light');
+    }
+    document.getElementById('btnToggleTheme').addEventListener('click', () => {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      applyTheme();
+      saveState();
+    });
+
+    // Tab switching
+    function switchTab(tabName) {
+      document.querySelectorAll('.nav-tab').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.tab === tabName);
+      });
+      document.querySelectorAll('.tab-panel').forEach((panel) => {
+        panel.classList.toggle('hidden', panel.id !== `tab-${tabName}`);
+      });
+      if (tabName === 'dashboard') renderDashboard();
+      if (tabName === 'plan') renderPlan();
+      if (tabName === 'notes') renderNotes();
+      if (tabName === 'thoughts') renderThoughts();
+      if (tabName === 'srs') renderSrs();
+      if (tabName === 'target') renderTarget();
+    }
+    window.switchTab = switchTab;
+
+    document.getElementById('navTabs').addEventListener('click', (e) => {
+      const btn = e.target.closest('.nav-tab');
+      if (btn) switchTab(btn.dataset.tab);
+    });
+
+    // ─── DASHBOARD ─────────────────────────────────────────────────────────────
+    function calcStreak() {
+      let streak = 0;
+      let cursor = todayStr();
+      const todayRec = state.checkins[cursor];
+      if (!todayRec || !(todayRec.habits || []).length) {
+        cursor = addDays(cursor, -1);
+      }
+      while (true) {
+        const rec = state.checkins[cursor];
+        if (rec && Array.isArray(rec.habits) && rec.habits.length > 0) {
+          streak += 1;
+          cursor = addDays(cursor, -1);
+        } else {
+          break;
+        }
+      }
+      return streak;
+    }
+
+    function renderDashboard() {
+      const today = todayStr();
+      const todayRec = state.checkins[today] || { habits: [], note: '' };
+      const doneHabits = new Set(todayRec.habits || []);
+      const totalCheckinDays = Object.values(state.checkins).filter((c) => (c.habits || []).length > 0).length;
+      const doneArticles = Object.values(state.articleProgress).filter((s) => s === 'applied' || s === 'output').length;
+      const customNotesCount = state.notes.filter((n) => n.origin === 'custom').length;
+      const thoughtsCount = (state.thoughts || []).length;
+      const customThoughtsCount = (state.thoughts || []).filter((t) => t.origin === 'custom').length;
+      const dueSrsCount = state.notes.filter((n) => n.inSrs && (!n.srs || n.srs.due <= today)).length;
+      const streak = calcStreak();
+
+      document.getElementById('dashboardStats').innerHTML = `
+        <div class="stat-card">
+          <div class="stat-label">累计有效打卡</div>
+          <div class="stat-val accent">${totalCheckinDays} <span style="font-size:13px;font-weight:500;">天</span></div>
+          <div class="stat-caption">连续打卡 ${streak} 天</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">4 周核心篇目推进</div>
+          <div class="stat-val">${doneArticles} <span style="font-size:13px;font-weight:500;">/ ${ARTICLES.length} 篇</span></div>
+          <div class="stat-caption">完成“输出推演”或“现实验证”计入</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">精读卡与独立想法</div>
+          <div class="stat-val">${state.notes.length} <span style="font-size:13px;font-weight:500;">卡</span> · ${thoughtsCount} <span style="font-size:13px;font-weight:500;">想</span></div>
+          <div class="stat-caption">自建 ${customNotesCount} 精读卡 / ${customThoughtsCount} 独立想法</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">今日待主动提取卡片</div>
+          <div class="stat-val success">${dueSrsCount} <span style="font-size:13px;font-weight:500;">张</span></div>
+          <div class="stat-caption">点击第 4 个页签立即开练</div>
+        </div>
+      `;
+
+      document.getElementById('todayDateLabel').textContent = today;
+      document.getElementById('todayScoreBadge').textContent = `${doneHabits.size} / ${DAILY_HABITS.length} 完成`;
+      document.getElementById('streakBadge').textContent = `连续 ${streak} 天`;
+
+      document.getElementById('dailyHabitsList').innerHTML = DAILY_HABITS.map((h) => {
+        const checked = doneHabits.has(h.id);
+        return `
+          <label class="habit-item ${checked ? 'done' : ''}">
+            <input type="checkbox" data-habit="${h.id}" ${checked ? 'checked' : ''} />
+            <div>
+              <div style="font-size:13.5px;font-weight:600;">${escapeHtml(h.title)}</div>
+              <div class="muted">${escapeHtml(h.desc)}</div>
+            </div>
+          </label>
+        `;
+      }).join('');
+
+      document.getElementById('dailyNoteInput').value = todayRec.note || '';
+
+      // 90-day heatmap (ending today)
+      const cells = [];
+      for (let i = 89; i >= 0; i--) {
+        const d = addDays(today, -i);
+        const rec = state.checkins[d];
+        const cnt = rec && Array.isArray(rec.habits) ? rec.habits.length : 0;
+        const level = cnt === 0 ? 0 : cnt <= 2 ? 1 : cnt === 3 ? 2 : 3;
+        cells.push(`<div class="heat-cell" data-level="${level}" title="${d}：完成 ${cnt} 项微习惯"></div>`);
+      }
+      document.getElementById('heatmapGrid').innerHTML = cells.join('');
+
+      document.getElementById('dashboardTargetSummary').innerHTML = `
+        <div class="stack" style="gap:8px;">
+          <div>
+            <span class="badge badge-accent">靶子</span>
+            <strong style="margin-left:6px;font-size:14px;">${escapeHtml(state.target.title)}</strong>
+          </div>
+          <div class="secondary"><strong>主要矛盾与舍弃：</strong>${escapeHtml(state.target.primary)}</div>
+          <div class="secondary"><strong>7 天验证动作：</strong>${escapeHtml(state.target.stage)}</div>
+        </div>
+      `;
+    }
+
+    document.getElementById('dailyHabitsList').addEventListener('change', (e) => {
+      const cb = e.target.closest('input[type="checkbox"]');
+      if (!cb) return;
+      const today = todayStr();
+      const rec = state.checkins[today] || { habits: [], note: '' };
+      const set = new Set(rec.habits || []);
+      if (cb.checked) set.add(cb.dataset.habit);
+      else set.delete(cb.dataset.habit);
+      state.checkins[today] = { ...rec, habits: Array.from(set) };
+      saveState();
+      renderDashboard();
+    });
+
+    document.getElementById('btnSaveDailyCheckin').addEventListener('click', () => {
+      const today = todayStr();
+      const rec = state.checkins[today] || { habits: [], note: '' };
+      rec.note = document.getElementById('dailyNoteInput').value.trim();
+      state.checkins[today] = rec;
+      saveState();
+      showToast('今日打卡记录已保存');
+      renderDashboard();
+    });
+
+    // ─── 4-WEEK PLAN ───────────────────────────────────────────────────────────
+    const PROGRESS_LABELS = {
+      unread: { label: '未开始', cls: 'badge-neutral' },
+      reading: { label: '精读死局中', cls: 'badge-info' },
+      output: { label: '已写迁移卡', cls: 'badge-warning' },
+      applied: { label: '已现实验证', cls: 'badge-success' },
+    };
+
+    function renderPlan() {
+      document.querySelectorAll('#weekFilterRow button').forEach((btn) => {
+        const active = btn.dataset.week === String(state.weekFilter);
+        btn.classList.toggle('btn-primary', active);
+      });
+
+      const filtered = state.weekFilter === 'all'
+        ? ARTICLES
+        : ARTICLES.filter((a) => String(a.week) === String(state.weekFilter));
+
+      if (!filtered.some((a) => a.id === state.selectedArticleId) && filtered.length) {
+        state.selectedArticleId = filtered[0].id;
+      }
+
+      document.getElementById('articleList').innerHTML = filtered.map((a) => {
+        const statusKey = state.articleProgress[a.id] || 'unread';
+        const st = PROGRESS_LABELS[statusKey];
+        const selected = a.id === state.selectedArticleId;
+        return `
+          <button class="article-item ${selected ? 'selected' : ''}" data-article-id="${a.id}" type="button">
+            <div class="row-between" style="margin-bottom:4px;">
+              <span class="muted">第 ${a.week} 周 · ${a.days}</span>
+              <span class="badge ${st.cls}">${st.label}</span>
+            </div>
+            <div style="font-size:14px;font-weight:700;">${escapeHtml(a.title)}</div>
+            <div class="muted" style="margin-top:2px;">核心工具：${escapeHtml(a.coreTool)}</div>
+          </button>
+        `;
+      }).join('');
+
+      const art = ARTICLES.find((a) => a.id === state.selectedArticleId) || ARTICLES[0];
+      const curStatus = state.articleProgress[art.id] || 'unread';
+      const relatedNotes = state.notes.filter((n) => n.articleId === art.id);
+      const userSummaryObj = (state.userSummaries && state.userSummaries[art.id]) || { text: '', updatedAt: '' };
+      const presetSum = art.presetSummary || null;
+
+      document.getElementById('articleDetailPane').innerHTML = `
+        <div class="row-between" style="margin-bottom:8px;">
+          <div>
+            <span class="badge badge-accent">第 ${art.week} 周 · ${art.days}</span>
+            <span class="muted" style="margin-left:8px;">${escapeHtml(art.volume)}</span>
+          </div>
+          <div class="row">
+            <label class="muted" for="articleStatusSelect">篇目状态：</label>
+            <select id="articleStatusSelect" class="select" style="width:140px;padding:4px 8px;">
+              <option value="unread" ${curStatus === 'unread' ? 'selected' : ''}>未开始</option>
+              <option value="reading" ${curStatus === 'reading' ? 'selected' : ''}>精读死局中</option>
+              <option value="output" ${curStatus === 'output' ? 'selected' : ''}>已写迁移卡</option>
+              <option value="applied" ${curStatus === 'applied' ? 'selected' : ''}>已现实验证</option>
+            </select>
+          </div>
+        </div>
+
+        <h2 style="margin:0 0 4px;">${escapeHtml(art.title)}</h2>
+        <div class="secondary" style="margin-bottom:14px;"><strong>提炼可复用工具：</strong>${escapeHtml(art.coreTool)}</div>
+
+        <div class="stack">
+          <div class="card-muted">
+            <div style="font-weight:700;font-size:13px;margin-bottom:4px;">1. 历史死局还原（不看这步就会当成“常识废话”）</div>
+            <div class="secondary">${escapeHtml(art.dilemma)}</div>
+          </div>
+          <div class="card-muted">
+            <div style="font-weight:700;font-size:13px;margin-bottom:4px;">2. 精读抓手（重点读哪里、看什么推导）</div>
+            <div class="secondary">${escapeHtml(art.howToRead)}</div>
+          </div>
+          <div class="callout warn" style="margin-bottom:0;">
+            <strong>3. 常见误用与边界警告</strong>
+            ${escapeHtml(art.misuseWarning)}
+          </div>
+          <div class="card-muted" style="border-left:3px solid var(--accent);">
+            <div style="font-weight:700;font-size:13px;margin-bottom:4px;">4. 本篇强制演练作业</div>
+            <div class="secondary" style="margin-bottom:10px;">${escapeHtml(art.drillPrompt)}</div>
+            <button class="btn btn-primary btn-sm" type="button" onclick="openNoteComposerForArticle('${art.id}')">带着本篇作业去写 5 段式精读卡</button>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+        <div class="section-head">
+          <div>
+            <h3 style="margin:0;font-size:15px;">5. 章节总结与盲区对照（先自己写，再展开参考版）</h3>
+            <div class="muted">先闭卷用自己的话总结全篇骨架与核心变化，再点开隐藏的预置参考版核对遗漏</div>
+          </div>
+          ${userSummaryObj.updatedAt ? `<span class="badge badge-success">已保存 · ${escapeHtml(userSummaryObj.updatedAt)}</span>` : '<span class="badge badge-neutral">待撰写</span>'}
+        </div>
+        <div class="card-muted" style="margin-bottom:10px;">
+          <div class="field" style="margin-bottom:8px;">
+            <label for="userArticleSummaryInput">我的本篇章节总结（输入自动保存）</label>
+            <textarea id="userArticleSummaryInput" class="textarea" style="min-height:110px;" placeholder="建议按 3 点写：1) 这篇到底在反驳哪种错误？2) 论证分哪几层推进？3) 换到我的现实问题上我改了什么判断？">${escapeHtml(userSummaryObj.text || '')}</textarea>
+          </div>
+          <div class="row-between">
+            <span class="muted" id="summarySaveHint">${(userSummaryObj.text || '').trim() ? `当前字数：${(userSummaryObj.text || '').trim().length} 字（修改自动写入本地）` : '写完后可展开下方参考版对照漏点'}</span>
+            <button class="btn btn-primary btn-sm" id="btnSaveUserSummary" type="button">保存我的章节总结</button>
+          </div>
+        </div>
+
+        ${presetSum ? `
+          <div class="card-muted" style="border:1px dashed var(--border-strong);">
+            <div class="row-between">
+              <div style="font-size:13px;font-weight:600;color:var(--text-secondary);">预置参考章节总结（默认隐藏，避免直接剧透削弱思考）</div>
+              <button class="btn btn-sm" id="btnTogglePresetSummary" type="button">点击展开参考总结</button>
+            </div>
+            <div id="presetSummaryBody" class="hidden" style="margin-top:12px;">
+              <div class="quote-block" style="margin-top:0;font-family:var(--font-sans);font-size:14px;"><strong>一句话核心命题：</strong>${escapeHtml(presetSum.headline)}</div>
+              <div style="font-size:13px;font-weight:700;margin-bottom:4px;">论证骨架与脉络：</div>
+              <ul style="margin:0 0 10px 18px;padding:0;font-size:13px;color:var(--text-secondary);">
+                ${presetSum.outline.map((item) => `<li style="margin-bottom:4px;">${escapeHtml(item)}</li>`).join('')}
+              </ul>
+              <div class="secondary" style="margin-bottom:6px;"><strong>思维切换点：</strong>${escapeHtml(presetSum.keyShift)}</div>
+              <div class="secondary" style="margin-bottom:10px;color:var(--warning);"><strong>对照自查（常见漏掉的盲区）：</strong>${escapeHtml(presetSum.blindspot)}</div>
+              <button class="btn btn-ghost btn-sm" type="button" onclick="sendBlindspotToThought('${art.id}')">把对照发现的漏点记入「独立想法记录」</button>
+            </div>
+          </div>
+        ` : ''}
+
+        <div class="divider"></div>
+        <div class="section-head">
+          <h3 style="margin:0;font-size:15px;">本篇已收录句子摘抄与解析（${relatedNotes.length}）</h3>
+        </div>
+        ${relatedNotes.length ? relatedNotes.map((n) => `
+          <div class="card-muted" style="margin-bottom:10px;">
+            <div class="row-between">
+              <span class="badge ${n.origin === 'custom' ? 'badge-success' : 'badge-neutral'}">${n.origin === 'custom' ? '我的笔记' : '预置示范'}</span>
+              <button class="btn btn-ghost btn-sm" type="button" onclick="editNoteFromPlan('${n.id}')">基于此句改写/补充想法</button>
+            </div>
+            <div class="quote-block">${escapeHtml(n.quote)}</div>
+            <div class="secondary"><strong>解析：</strong>${escapeHtml(n.analysis)}</div>
+            ${n.transfer ? `<div class="secondary" style="margin-top:6px;"><strong>迁移例：</strong>${escapeHtml(n.transfer)}</div>` : ''}
+          </div>
+        `).join('') : '<div class="muted">本篇暂无摘抄，点击上方按钮添加你的第一条 5 段式精读卡片。</div>'}
+      `;
+
+      document.getElementById('articleStatusSelect').addEventListener('change', (e) => {
+        state.articleProgress[art.id] = e.target.value;
+        saveState();
+        renderPlan();
+        showToast('篇目进度已更新');
+      });
+
+      const sumInput = document.getElementById('userArticleSummaryInput');
+      if (sumInput) {
+        sumInput.addEventListener('input', () => {
+          if (!state.userSummaries) state.userSummaries = {};
+          const text = sumInput.value;
+          state.userSummaries[art.id] = { text, updatedAt: todayStr() };
+          saveState();
+          const hint = document.getElementById('summarySaveHint');
+          if (hint) hint.textContent = `已自动保存 · 当前字数：${text.trim().length} 字`;
+        });
+      }
+
+      const saveSumBtn = document.getElementById('btnSaveUserSummary');
+      if (saveSumBtn) {
+        saveSumBtn.addEventListener('click', () => {
+          if (!state.userSummaries) state.userSummaries = {};
+          const text = document.getElementById('userArticleSummaryInput').value.trim();
+          state.userSummaries[art.id] = { text, updatedAt: todayStr() };
+          saveState();
+          renderPlan();
+          showToast('章节总结已保存');
+        });
+      }
+
+      const toggleSumBtn = document.getElementById('btnTogglePresetSummary');
+      if (toggleSumBtn) {
+        toggleSumBtn.addEventListener('click', () => {
+          const body = document.getElementById('presetSummaryBody');
+          if (!body) return;
+          const willShow = body.classList.contains('hidden');
+          body.classList.toggle('hidden', !willShow);
+          toggleSumBtn.textContent = willShow ? '收起参考总结' : '点击展开参考总结';
+        });
+      }
+    }
+
+    document.getElementById('weekFilterRow').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-week]');
+      if (!btn) return;
+      state.weekFilter = btn.dataset.week;
+      saveState();
+      renderPlan();
+    });
+
+    document.getElementById('articleList').addEventListener('click', (e) => {
+      const item = e.target.closest('.article-item');
+      if (!item) return;
+      state.selectedArticleId = item.dataset.articleId;
+      saveState();
+      renderPlan();
+    });
+
+    window.openNoteComposerForArticle = function (articleId) {
+      resetNoteForm();
+      document.getElementById('noteArticle').value = articleId;
+      switchTab('notes');
+      document.getElementById('noteQuote').focus();
+    };
+
+    window.editNoteFromPlan = function (noteId) {
+      switchTab('notes');
+      startEditNote(noteId);
+    };
+
+    window.sendBlindspotToThought = function (articleId) {
+      const art = ARTICLES.find((a) => a.id === articleId);
+      if (!art) return;
+      resetThoughtForm();
+      document.getElementById('thoughtType').value = 'overturn';
+      document.getElementById('thoughtArticle').value = articleId;
+      document.getElementById('thoughtTitle').value = `《${art.title}》总结对照发现的新盲区`;
+      const mySum = state.userSummaries?.[articleId]?.text?.trim();
+      const blind = art.presetSummary?.blindspot || '';
+      document.getElementById('thoughtBody').value = [
+        mySum ? `我原本的总结：\n${mySum}\n` : '',
+        blind ? `参考提示的盲区：\n${blind}\n` : '',
+        '我接下来需要修正的认识：',
+      ].filter(Boolean).join('\n');
+      switchTab('thoughts');
+      document.getElementById('thoughtBody').focus();
+    };
+
+    // ─── NOTES & EXCERPTS ──────────────────────────────────────────────────────
+    function populateArticleSelects() {
+      const opts = ARTICLES.map((a) => `<option value="${a.id}">[第${a.week}周] ${escapeHtml(a.title)}</option>`).join('');
+      document.getElementById('noteArticle').innerHTML = opts;
+      document.getElementById('noteFilterArticle').innerHTML = `<option value="all">全部篇目</option>${opts}`;
+      document.getElementById('thoughtArticle').innerHTML = `<option value="general">不限篇目 / 全局随想</option>${opts}`;
+      document.getElementById('thoughtFilterArticle').innerHTML = `<option value="all">全部关联篇目</option><option value="general">不限篇目 / 全局随想</option>${opts}`;
+    }
+
+    function resetNoteForm() {
+      document.getElementById('noteEditId').value = '';
+      document.getElementById('noteFormTitle').textContent = '新建 5 段式精读摘抄卡片';
+      document.getElementById('btnCancelEditNote').classList.add('hidden');
+      document.getElementById('noteQuote').value = '';
+      document.getElementById('noteContext').value = '';
+      document.getElementById('noteAnalysis').value = '';
+      document.getElementById('noteThought').value = '';
+      document.getElementById('noteTransfer').value = '';
+      document.getElementById('noteTags').value = '';
+      document.getElementById('noteInSrs').checked = true;
+    }
+
+    window.startEditNote = function (id) {
+      const n = state.notes.find((x) => x.id === id);
+      if (!n) return;
+      document.getElementById('noteEditId').value = n.id;
+      document.getElementById('noteFormTitle').textContent = '编辑精读摘抄卡片';
+      document.getElementById('btnCancelEditNote').classList.remove('hidden');
+      document.getElementById('noteArticle').value = n.articleId;
+      document.getElementById('noteQuote').value = n.quote;
+      document.getElementById('noteContext').value = n.context || '';
+      document.getElementById('noteAnalysis').value = n.analysis;
+      document.getElementById('noteThought').value = n.thought || '';
+      document.getElementById('noteTransfer').value = n.transfer || '';
+      document.getElementById('noteTags').value = (n.tags || []).join(' ');
+      document.getElementById('noteInSrs').checked = Boolean(n.inSrs);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    window.deleteNote = function (id) {
+      if (!confirm('确认删除这张精读卡片吗？')) return;
+      state.notes = state.notes.filter((n) => n.id !== id);
+      if (!Array.isArray(state.deletedNoteIds)) state.deletedNoteIds = [];
+      if (!state.deletedNoteIds.includes(id)) state.deletedNoteIds.push(id);
+      saveState();
+      renderNotes();
+      showToast('已删除卡片');
+    };
+
+    document.getElementById('btnCancelEditNote').addEventListener('click', resetNoteForm);
+
+    document.getElementById('noteForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const editId = document.getElementById('noteEditId').value;
+      const articleId = document.getElementById('noteArticle').value;
+      const quote = document.getElementById('noteQuote').value.trim();
+      const context = document.getElementById('noteContext').value.trim();
+      const analysis = document.getElementById('noteAnalysis').value.trim();
+      const thought = document.getElementById('noteThought').value.trim();
+      const transfer = document.getElementById('noteTransfer').value.trim();
+      const tags = document.getElementById('noteTags').value
+        .split(/[\s,，]+/)
+        .map((s) => s.trim())
+        .filter(Boolean);
+      const inSrs = document.getElementById('noteInSrs').checked;
+      const today = todayStr();
+
+      if (editId) {
+        state.notes = state.notes.map((n) =>
+          n.id === editId
+            ? {
+                ...n,
+                origin: 'custom',
+                articleId,
+                quote,
+                context,
+                analysis,
+                thought,
+                transfer,
+                tags,
+                inSrs,
+                srs: n.srs || { reps: 0, interval: 1, ease: 2.5, due: today },
+              }
+            : n,
+        );
+        showToast('精读卡片已更新');
+      } else {
+        const newCard = {
+          id: 'c_' + Date.now(),
+          origin: 'custom',
+          articleId,
+          quote,
+          context,
+          analysis,
+          thought,
+          transfer,
+          tags,
+          createdAt: today,
+          inSrs,
+          srs: { reps: 0, interval: 1, ease: 2.5, due: today },
+        };
+        state.notes.unshift(newCard);
+        if (!state.articleProgress[articleId] || state.articleProgress[articleId] === 'unread' || state.articleProgress[articleId] === 'reading') {
+          state.articleProgress[articleId] = 'output';
+        }
+        showToast('已保存新的 5 段式精读卡片');
+      }
+      saveState();
+      resetNoteForm();
+      renderNotes();
+    });
+
+    function renderNotes() {
+      const q = document.getElementById('noteSearchInput').value.trim().toLowerCase();
+      const artFilter = document.getElementById('noteFilterArticle').value;
+      const origFilter = document.getElementById('noteFilterOrigin').value;
+
+      const list = state.notes.filter((n) => {
+        if (artFilter !== 'all' && n.articleId !== artFilter) return false;
+        if (origFilter !== 'all' && n.origin !== origFilter) return false;
+        if (q) {
+          const hay = [n.quote, n.context, n.analysis, n.thought, n.transfer, ...(n.tags || [])].join(' ').toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const artMap = Object.fromEntries(ARTICLES.map((a) => [a.id, a]));
+      const feed = document.getElementById('notesFeed');
+      if (!list.length) {
+        feed.innerHTML = '<div class="card muted">当前筛选条件下没有匹配的精读卡片。</div>';
+        return;
+      }
+
+      feed.innerHTML = list.map((n) => {
+        const art = artMap[n.articleId] || { title: n.articleId, week: '?' };
+        const isDue = n.inSrs && (!n.srs || n.srs.due <= todayStr());
+        return `
+          <div class="card">
+            <div class="row-between">
+              <div class="row">
+                <span class="badge ${n.origin === 'custom' ? 'badge-success' : 'badge-neutral'}">${n.origin === 'custom' ? '我的笔记' : '预置示范'}</span>
+                <span class="badge badge-info">[第${art.week}周] ${escapeHtml(art.title)}</span>
+                ${n.inSrs ? `<span class="badge ${isDue ? 'badge-accent' : 'badge-neutral'}">${isDue ? '今日待复习' : '下次复习 ' + n.srs.due}</span>` : ''}
+              </div>
+              <div class="row">
+                <button class="btn btn-ghost btn-sm" type="button" onclick="startEditNote('${n.id}')">编辑</button>
+                <button class="btn btn-ghost btn-sm" type="button" onclick="deleteNote('${n.id}')">删除</button>
+              </div>
+            </div>
+            <div class="quote-block">${escapeHtml(n.quote)}</div>
+            <div class="stack" style="gap:6px;font-size:13.5px;">
+              ${n.context ? `<div><strong>写作死局：</strong><span class="secondary">${escapeHtml(n.context)}</span></div>` : ''}
+              <div><strong>机制解析：</strong><span class="secondary">${escapeHtml(n.analysis)}</span></div>
+              ${n.thought ? `<div><strong>想法与冲突：</strong><span class="secondary">${escapeHtml(n.thought)}</span></div>` : ''}
+              ${n.transfer ? `<div><strong>现实迁移例：</strong><span style="color:var(--accent);font-weight:500;">${escapeHtml(n.transfer)}</span></div>` : ''}
+            </div>
+            <div class="row-between" style="margin-top:10px;">
+              <div class="row">
+                ${(n.tags || []).map((t) => `<span class="badge badge-neutral">#${escapeHtml(t)}</span>`).join('')}
+              </div>
+              <span class="muted">记录于 ${escapeHtml(n.createdAt)}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    document.getElementById('noteSearchInput').addEventListener('input', renderNotes);
+    document.getElementById('noteFilterArticle').addEventListener('change', renderNotes);
+    document.getElementById('noteFilterOrigin').addEventListener('change', renderNotes);
+
+    document.getElementById('btnExportMarkdown').addEventListener('click', () => {
+      const md = buildFullMarkdown();
+      downloadText(`maoxuan-notes-${todayStr()}.md`, md, 'text/markdown;charset=utf-8');
+      showToast('已下载 Markdown 笔记文件');
+    });
+
+    // ─── STANDALONE THOUGHTS ───────────────────────────────────────────────────
+    const THOUGHT_TYPES = {
+      overturn: { label: '认知推翻', cls: 'badge-accent' },
+      synthesis: { label: '跨篇串联', cls: 'badge-info' },
+      observation: { label: '现实观察', cls: 'badge-success' },
+      action_idea: { label: '行动灵感', cls: 'badge-warning' },
+    };
+
+    function resetThoughtForm() {
+      document.getElementById('thoughtEditId').value = '';
+      document.getElementById('thoughtFormTitle').textContent = '记一条独立想法 / 灵感随笔';
+      document.getElementById('btnCancelEditThought').classList.add('hidden');
+      document.getElementById('thoughtType').value = 'overturn';
+      document.getElementById('thoughtArticle').value = 'general';
+      document.getElementById('thoughtTitle').value = '';
+      document.getElementById('thoughtBody').value = '';
+      document.getElementById('thoughtTrigger').value = '';
+      document.getElementById('thoughtTags').value = '';
+      document.getElementById('thoughtPinned').checked = false;
+    }
+
+    window.startEditThought = function (id) {
+      const t = (state.thoughts || []).find((x) => x.id === id);
+      if (!t) return;
+      document.getElementById('thoughtEditId').value = t.id;
+      document.getElementById('thoughtFormTitle').textContent = '编辑独立想法记录';
+      document.getElementById('btnCancelEditThought').classList.remove('hidden');
+      document.getElementById('thoughtType').value = t.type || 'overturn';
+      document.getElementById('thoughtArticle').value = t.articleId || 'general';
+      document.getElementById('thoughtTitle').value = t.title || '';
+      document.getElementById('thoughtBody').value = t.body || '';
+      document.getElementById('thoughtTrigger').value = t.trigger || '';
+      document.getElementById('thoughtTags').value = (t.tags || []).join(' ');
+      document.getElementById('thoughtPinned').checked = Boolean(t.pinned);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    window.deleteThought = function (id) {
+      if (!confirm('确认删除这条想法记录吗？')) return;
+      state.thoughts = (state.thoughts || []).filter((t) => t.id !== id);
+      if (!Array.isArray(state.deletedThoughtIds)) state.deletedThoughtIds = [];
+      if (!state.deletedThoughtIds.includes(id)) state.deletedThoughtIds.push(id);
+      saveState();
+      renderThoughts();
+      showToast('已删除想法记录');
+    };
+
+    window.togglePinThought = function (id) {
+      state.thoughts = (state.thoughts || []).map((t) =>
+        t.id === id ? { ...t, pinned: !t.pinned } : t,
+      );
+      saveState();
+      renderThoughts();
+    };
+
+    window.promoteThoughtToNote = function (id) {
+      const t = (state.thoughts || []).find((x) => x.id === id);
+      if (!t) return;
+      resetNoteForm();
+      if (t.articleId && t.articleId !== 'general') {
+        document.getElementById('noteArticle').value = t.articleId;
+      }
+      document.getElementById('noteThought').value = `${t.title ? t.title + '：' : ''}${t.body}`;
+      if (t.trigger) document.getElementById('noteTransfer').value = t.trigger;
+      if (t.tags?.length) document.getElementById('noteTags').value = t.tags.join(' ');
+      switchTab('notes');
+      document.getElementById('noteQuote').focus();
+      showToast('已把想法带入精读卡，请补充对应原句与机制解析');
+    };
+
+    document.getElementById('btnCancelEditThought').addEventListener('click', resetThoughtForm);
+
+    document.getElementById('thoughtForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const editId = document.getElementById('thoughtEditId').value;
+      const type = document.getElementById('thoughtType').value;
+      const articleId = document.getElementById('thoughtArticle').value;
+      const body = document.getElementById('thoughtBody').value.trim();
+      const rawTitle = document.getElementById('thoughtTitle').value.trim();
+      const title = rawTitle || (body.length > 26 ? body.slice(0, 26) + '...' : body);
+      const trigger = document.getElementById('thoughtTrigger').value.trim();
+      const tags = document.getElementById('thoughtTags').value
+        .split(/[\s,，]+/)
+        .map((s) => s.trim())
+        .filter(Boolean);
+      const pinned = document.getElementById('thoughtPinned').checked;
+      const today = todayStr();
+
+      if (!Array.isArray(state.thoughts)) state.thoughts = [];
+
+      if (editId) {
+        state.thoughts = state.thoughts.map((t) =>
+          t.id === editId
+            ? { ...t, origin: 'custom', type, articleId, title, body, trigger, tags, pinned }
+            : t,
+        );
+        showToast('独立想法已更新');
+      } else {
+        state.thoughts.unshift({
+          id: 'th_' + Date.now(),
+          origin: 'custom',
+          type,
+          articleId,
+          title,
+          body,
+          trigger,
+          tags,
+          pinned,
+          createdAt: today,
+        });
+        showToast('已保存独立想法记录');
+      }
+      saveState();
+      resetThoughtForm();
+      renderThoughts();
+    });
+
+    function renderThoughts() {
+      const q = document.getElementById('thoughtSearchInput').value.trim().toLowerCase();
+      const typeFilter = document.getElementById('thoughtFilterType').value;
+      const artFilter = document.getElementById('thoughtFilterArticle').value;
+
+      const list = (state.thoughts || [])
+        .filter((t) => {
+          if (typeFilter !== 'all' && t.type !== typeFilter) return false;
+          if (artFilter !== 'all' && (t.articleId || 'general') !== artFilter) return false;
+          if (q) {
+            const hay = [t.title, t.body, t.trigger, ...(t.tags || [])].join(' ').toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        })
+        .sort((a, b) => Number(Boolean(b.pinned)) - Number(Boolean(a.pinned)));
+
+      const artMap = Object.fromEntries(ARTICLES.map((a) => [a.id, a]));
+      const feed = document.getElementById('thoughtsFeed');
+      if (!list.length) {
+        feed.innerHTML = '<div class="card muted">当前筛选条件下没有匹配的想法记录。</div>';
+        return;
+      }
+
+      feed.innerHTML = list.map((t) => {
+        const meta = THOUGHT_TYPES[t.type] || THOUGHT_TYPES.overturn;
+        const artLabel = t.articleId && t.articleId !== 'general' && artMap[t.articleId]
+          ? `《${artMap[t.articleId].title}》`
+          : '全局随想';
+        return `
+          <div class="card" style="${t.pinned ? 'border-color:var(--accent);' : ''}">
+            <div class="row-between" style="margin-bottom:8px;">
+              <div class="row">
+                ${t.pinned ? '<span class="badge badge-accent">置顶</span>' : ''}
+                <span class="badge ${meta.cls}">${meta.label}</span>
+                <span class="badge badge-neutral">${escapeHtml(artLabel)}</span>
+                <span class="badge ${t.origin === 'custom' ? 'badge-success' : 'badge-neutral'}">${t.origin === 'custom' ? '我的记录' : '示范'}</span>
+              </div>
+              <div class="row">
+                <button class="btn btn-ghost btn-sm" type="button" onclick="togglePinThought('${t.id}')">${t.pinned ? '取消置顶' : '置顶'}</button>
+                <button class="btn btn-ghost btn-sm" type="button" onclick="promoteThoughtToNote('${t.id}')">转精读卡</button>
+                <button class="btn btn-ghost btn-sm" type="button" onclick="startEditThought('${t.id}')">编辑</button>
+                <button class="btn btn-ghost btn-sm" type="button" onclick="deleteThought('${t.id}')">删除</button>
+              </div>
+            </div>
+            <h3 style="margin:0 0 6px;font-size:15.5px;">${escapeHtml(t.title)}</h3>
+            <div class="secondary" style="white-space:pre-wrap;line-height:1.65;">${escapeHtml(t.body)}</div>
+            ${t.trigger ? `<div class="card-muted" style="margin-top:10px;padding:8px 10px;font-size:12.5px;"><strong>触发场景 / 提醒：</strong>${escapeHtml(t.trigger)}</div>` : ''}
+            <div class="row-between" style="margin-top:10px;">
+              <div class="row">
+                ${(t.tags || []).map((tag) => `<span class="badge badge-neutral">#${escapeHtml(tag)}</span>`).join('')}
+              </div>
+              <span class="muted">记录于 ${escapeHtml(t.createdAt)}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    document.getElementById('thoughtSearchInput').addEventListener('input', renderThoughts);
+    document.getElementById('thoughtFilterType').addEventListener('change', renderThoughts);
+    document.getElementById('thoughtFilterArticle').addEventListener('change', renderThoughts);
+
+    document.getElementById('btnExportThoughtsMd').addEventListener('click', () => {
+      const artMap = Object.fromEntries(ARTICLES.map((a) => [a.id, a.title]));
+      const lines = [
+        `# 《毛选》独立想法记录集（${todayStr()}）`,
+        ``,
+        ...(state.thoughts || []).flatMap((t, idx) => {
+          const typeName = (THOUGHT_TYPES[t.type] || THOUGHT_TYPES.overturn).label;
+          const artName = t.articleId && t.articleId !== 'general' ? `《${artMap[t.articleId] || t.articleId}》` : '全局随想';
+          return [
+            `## ${idx + 1}. [${typeName}] ${t.title}`,
+            `- 关联：${artName} ｜ 日期：${t.createdAt}${t.pinned ? ' ｜ 已置顶' : ''}`,
+            ``,
+            t.body,
+            t.trigger ? `\n- 触发场景：${t.trigger}` : '',
+            ``,
+          ].filter(Boolean);
+        }),
+      ];
+      downloadText(`maoxuan-thoughts-${todayStr()}.md`, lines.join('\n'), 'text/markdown;charset=utf-8');
+      showToast('已下载独立想法 Markdown 文件');
+    });
+
+    // ─── SM-2 SPACED REPETITION LAB ────────────────────────────────────────────
+    function updateSm2(srs, quality) {
+      // quality: 1=again, 3=hard, 4=good, 5=easy
+      let reps = srs?.reps || 0;
+      let interval = srs?.interval || 1;
+      let ease = srs?.ease || 2.5;
+
+      if (quality < 3) {
+        reps = 0;
+        interval = 1;
+      } else {
+        if (reps === 0) interval = 1;
+        else if (reps === 1) interval = 3;
+        else interval = Math.round(interval * ease);
+        reps += 1;
+      }
+      ease = Math.max(1.3, ease + (0.1 - (5 - quality) * (0.08 + (5 - quality) * 0.02)));
+      const due = addDays(todayStr(), interval);
+      return { reps, interval, ease: Number(ease.toFixed(2)), due };
+    }
+
+    function renderSrs() {
+      const today = todayStr();
+      const srsNotes = state.notes.filter((n) => n.inSrs);
+      const dueList = srsNotes.filter((n) => !n.srs || n.srs.due <= today);
+      const mastered = srsNotes.filter((n) => n.srs && n.srs.interval >= 6);
+
+      document.getElementById('srsDueCount').textContent = dueList.length;
+      document.getElementById('srsTotalCount').textContent = srsNotes.length;
+      document.getElementById('srsMasteredCount').textContent = mastered.length;
+
+      const stage = document.getElementById('srsStageCard');
+      if (!dueList.length) {
+        stage.innerHTML = `
+          <div class="stack" style="align-items:flex-start;">
+            <span class="badge badge-success">今日复习队列已清空</span>
+            <h2 style="margin:0;">今天到期的 ${srsNotes.length} 张卡片中已全部完成主动提取</h2>
+            <p class="secondary" style="margin:0;">真正的理解发生在把概念用进现实问题之后。你可以去写一条新卡片，或提前抽 1 张明天到期的卡做强化演练。</p>
+            ${srsNotes.length ? `<button class="btn btn-sm" type="button" onclick="forceReviewFirst()">随机抽取 1 张卡片加练</button>` : ''}
+          </div>
+        `;
+        return;
+      }
+
+      const current = dueList.find((n) => n.id === srsCurrentNoteId) || dueList[0];
+      srsCurrentNoteId = current.id;
+      const art = ARTICLES.find((a) => a.id === current.articleId) || { title: '' };
+
+      stage.innerHTML = `
+        <div class="row-between" style="margin-bottom:8px;">
+          <div class="row">
+            <span class="badge badge-accent">待复习队列：剩余 ${dueList.length} 张</span>
+            <span class="badge badge-info">${escapeHtml(art.title)}</span>
+          </div>
+          <span class="muted">当前间隔：${current.srs?.interval || 1} 天 · 已巩固 ${current.srs?.reps || 0} 次</span>
+        </div>
+
+        <div class="quote-block" style="font-size:17px;">${escapeHtml(current.quote)}</div>
+
+        <div class="callout" style="margin-top:12px;">
+          <strong>建构性提取自测（先别翻答案，在脑中或下方输入框完成 2 件事）：</strong>
+          1. 这句话针对当时哪种错误直觉？它的成立边界是什么？<br>
+          2. <strong>必须自造 1 个今天工作/生活中的具体场景</strong>：如果你现在用这句话指导行动，明天你会改掉哪个动作？
+        </div>
+
+        <div class="field">
+          <label for="srsRecallDraft">当场写下你的本次推理与新迁移例（选填，提交时可同步更新到卡片想法中）</label>
+          <textarea id="srsRecallDraft" class="textarea" placeholder="在此用自己的话重述机制，并写 1 个此刻想到的新应用例子..."></textarea>
+        </div>
+
+        ${!srsRevealed ? `
+          <div class="row">
+            <button class="btn btn-primary" type="button" id="btnSrsReveal">核对原解析与我的旧记录</button>
+          </div>
+        ` : `
+          <div class="divider"></div>
+          <div class="stack" style="gap:8px;">
+            ${current.context ? `<div><strong>写作死局：</strong><span class="secondary">${escapeHtml(current.context)}</span></div>` : ''}
+            <div><strong>原机制解析：</strong><span class="secondary">${escapeHtml(current.analysis)}</span></div>
+            ${current.thought ? `<div><strong>过往想法：</strong><span class="secondary">${escapeHtml(current.thought)}</span></div>` : ''}
+            ${current.transfer ? `<div><strong>过往迁移例：</strong><span style="color:var(--accent);font-weight:600;">${escapeHtml(current.transfer)}</span></div>` : ''}
+          </div>
+          <div class="divider"></div>
+          <div style="font-weight:700;font-size:13px;margin-bottom:8px;">根据真实推导与迁移流畅度评定（JOI 自我监测）：</div>
+          <div class="row">
+            <button class="btn btn-sm" type="button" onclick="gradeSrs(1)">完全忘了 / 无法迁移（明天重练）</button>
+            <button class="btn btn-warning btn-sm" type="button" onclick="gradeSrs(3)">勉强想起，案例牵强（1-2 天）</button>
+            <button class="btn btn-info btn-sm" type="button" onclick="gradeSrs(4)">清晰讲出边界与案例（${updateSm2(current.srs, 4).interval} 天后）</button>
+            <button class="btn btn-success btn-sm" type="button" onclick="gradeSrs(5)">秒级条件反射迁移（${updateSm2(current.srs, 5).interval} 天后）</button>
+          </div>
+        `}
+      `;
+
+      const revealBtn = document.getElementById('btnSrsReveal');
+      if (revealBtn) {
+        revealBtn.addEventListener('click', () => {
+          srsRevealed = true;
+          const draft = document.getElementById('srsRecallDraft')?.value || '';
+          renderSrs();
+          if (draft && document.getElementById('srsRecallDraft')) {
+            document.getElementById('srsRecallDraft').value = draft;
+          }
+        });
+      }
+    }
+
+    window.gradeSrs = function (quality) {
+      const draft = document.getElementById('srsRecallDraft')?.value?.trim();
+      state.notes = state.notes.map((n) => {
+        if (n.id !== srsCurrentNoteId) return n;
+        const nextSrs = updateSm2(n.srs, quality);
+        let nextTransfer = n.transfer || '';
+        if (draft) {
+          nextTransfer = nextTransfer ? `${nextTransfer}\n[${todayStr()} 复习新例] ${draft}` : draft;
+        }
+        return { ...n, origin: draft ? 'custom' : n.origin, transfer: nextTransfer, srs: nextSrs };
+      });
+      srsRevealed = false;
+      srsCurrentNoteId = null;
+      saveState();
+      renderSrs();
+      showToast('已记录本次提取并重排下次复习日期');
+    };
+
+    window.forceReviewFirst = function () {
+      const srsNotes = state.notes.filter((n) => n.inSrs);
+      if (!srsNotes.length) return;
+      const pick = srsNotes[Math.floor(Math.random() * srsNotes.length)];
+      pick.srs = { ...(pick.srs || { reps: 0, interval: 1, ease: 2.5 }), due: todayStr() };
+      srsCurrentNoteId = pick.id;
+      srsRevealed = false;
+      saveState();
+      renderSrs();
+    };
+
+    // ─── TARGET & REVIEW ───────────────────────────────────────────────────────
+    function renderTarget() {
+      document.getElementById('tgTitle').value = state.target.title || '';
+      document.getElementById('tgGoal').value = state.target.goal || '';
+      document.getElementById('tgStakeholders').value = state.target.stakeholders || '';
+      document.getElementById('tgPrimary').value = state.target.primary || '';
+      document.getElementById('tgStage').value = state.target.stage || '';
+      document.getElementById('tgPremortem').value = state.target.premortem || '';
+
+      document.getElementById('reviewLogList').innerHTML = state.reviews.length
+        ? state.reviews.map((r) => `
+            <div class="card-muted">
+              <div class="row-between" style="margin-bottom:4px;">
+                <span class="badge badge-info">${escapeHtml(r.date)}</span>
+              </div>
+              <div style="font-size:13.5px;font-weight:600;margin-bottom:4px;">执行：${escapeHtml(r.action)}</div>
+              <div class="secondary">误差复盘：${escapeHtml(r.feedback)}</div>
+            </div>
+          `).join('')
+        : '<div class="muted">暂无复盘记录，完成第一次 7 天行动后记录在这里。</div>';
+
+      document.getElementById('markdownPreview').textContent = buildFullMarkdown();
+    }
+
+    document.getElementById('btnSaveTarget').addEventListener('click', () => {
+      state.target = {
+        title: document.getElementById('tgTitle').value.trim(),
+        goal: document.getElementById('tgGoal').value.trim(),
+        stakeholders: document.getElementById('tgStakeholders').value.trim(),
+        primary: document.getElementById('tgPrimary').value.trim(),
+        stage: document.getElementById('tgStage').value.trim(),
+        premortem: document.getElementById('tgPremortem').value.trim(),
+      };
+      saveState();
+      renderTarget();
+      showToast('现实靶子与推演方案已保存');
+    });
+
+    document.getElementById('btnAddReviewLog').addEventListener('click', () => {
+      const action = document.getElementById('rvActionDone').value.trim();
+      const feedback = document.getElementById('rvFeedback').value.trim();
+      if (!action || !feedback) {
+        showToast('请同时填写执行动作和实际误差反馈');
+        return;
+      }
+      state.reviews.unshift({
+        id: 'rv_' + Date.now(),
+        date: todayStr(),
+        action,
+        feedback,
+      });
+      document.getElementById('rvActionDone').value = '';
+      document.getElementById('rvFeedback').value = '';
+      saveState();
+      renderTarget();
+      showToast('已沉淀 1 条实践误差复盘');
+    });
+
+    function buildFullMarkdown() {
+      const t = state.target;
+      const artMap = Object.fromEntries(ARTICLES.map((a) => [a.id, a.title]));
+      const customNotes = state.notes.filter((n) => n.origin === 'custom');
+      const totalDays = Object.values(state.checkins).filter((c) => (c.habits || []).length > 0).length;
+
+      const lines = [
+        `# 《毛选》问题驱动型精读与现实推演档案（${todayStr()}）`,
+        ``,
+        `- 累计有效打卡：${totalDays} 天（连续 ${calcStreak()} 天）`,
+        `- 自建 5 段式精读卡片：${customNotes.length} 张 / 总计 ${state.notes.length} 张`,
+        ``,
+        `## 一、当前现实靶子与推演`,
+        `- 核心靶子：${t.title}`,
+        `- 目标与筹码上限：${t.goal}`,
+        `- 利益格局测绘：${t.stakeholders}`,
+        `- 单一主要矛盾与舍弃：${t.primary}`,
+        `- 阶段判定与 7 天动作：${t.stage}`,
+        `- 事前验尸风险：${t.premortem}`,
+        ``,
+        `## 二、实践误差复盘记录`,
+        ...state.reviews.map((r) => `- [${r.date}] 动作：${r.action} ｜ 反馈误差：${r.feedback}`),
+        ``,
+        `## 三、我的精读摘抄与迁移笔记`,
+      ];
+
+      const exportNotes = customNotes.length ? customNotes : state.notes.slice(0, 5);
+      exportNotes.forEach((n, idx) => {
+        lines.push(`### ${idx + 1}. 《${artMap[n.articleId] || n.articleId}》`);
+        lines.push(`> ${n.quote}`);
+        if (n.context) lines.push(`- 写作死局：${n.context}`);
+        lines.push(`- 机制解析：${n.analysis}`);
+        if (n.thought) lines.push(`- 想法与冲突：${n.thought}`);
+        if (n.transfer) lines.push(`- 现实迁移例：${n.transfer}`);
+        lines.push('');
+      });
+
+      const customThoughts = (state.thoughts || []).filter((th) => th.origin === 'custom');
+      const exportThoughts = customThoughts.length ? customThoughts : (state.thoughts || []);
+      lines.push(`## 四、独立想法记录`);
+      exportThoughts.forEach((th, idx) => {
+        const typeLabel = (THOUGHT_TYPES[th.type] || THOUGHT_TYPES.overturn).label;
+        const relArt = th.articleId && th.articleId !== 'general' ? `《${artMap[th.articleId] || th.articleId}》` : '全局随想';
+        lines.push(`### ${idx + 1}. [${typeLabel}] ${th.title}`);
+        lines.push(`- 关联：${relArt} ｜ 日期：${th.createdAt}`);
+        lines.push(th.body);
+        if (th.trigger) lines.push(`- 触发提醒：${th.trigger}`);
+        lines.push('');
+      });
+
+      const summaryEntries = Object.entries(state.userSummaries || {}).filter(([, v]) => v && (v.text || '').trim());
+      if (summaryEntries.length) {
+        lines.push(`## 五、我的篇目章节总结`);
+        summaryEntries.forEach(([artId, sumObj], idx) => {
+          lines.push(`### ${idx + 1}. 《${artMap[artId] || artId}》${sumObj.updatedAt ? `（${sumObj.updatedAt}）` : ''}`);
+          lines.push(sumObj.text.trim());
+          lines.push('');
+        });
+      }
+
+      return lines.join('\n');
+    }
+
+    document.getElementById('btnCopyReport').addEventListener('click', async () => {
+      const md = buildFullMarkdown();
+      try {
+        await navigator.clipboard.writeText(md);
+        showToast('已复制完整 Markdown 档案到剪贴板');
+      } catch (e) {
+        downloadText(`maoxuan-report-${todayStr()}.md`, md, 'text/markdown;charset=utf-8');
+        showToast('已自动下载为 Markdown 文件');
+      }
+    });
+
+    // ─── BACKUP & RESTORE ──────────────────────────────────────────────────────
+    function downloadText(filename, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    document.getElementById('btnExportJson').addEventListener('click', () => {
+      downloadText(`maoxuan-backup-${todayStr()}.json`, JSON.stringify(state, null, 2), 'application/json');
+      showToast('已导出全部进度与笔记 JSON 备份');
+    });
+
+    document.getElementById('btnImportJson').addEventListener('click', () => {
+      document.getElementById('fileImportJson').click();
+    });
+
+    document.getElementById('fileImportJson').addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const imported = JSON.parse(String(reader.result || '{}'));
+          if (!imported || typeof imported !== 'object') throw new Error('invalid');
+          state = mergeStates(state, imported);
+          saveState();
+          applyTheme();
+          renderDashboard();
+          renderPlan();
+          renderNotes();
+          renderThoughts();
+          renderSrs();
+          renderTarget();
+          showToast('备份已智能合并导入（保留原有数据）');
+        } catch (err) {
+          showToast('JSON 格式不匹配，导入失败');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+
+    // Cross-page Sync Code
+    function encodeSyncCode(obj) {
+      const json = JSON.stringify(obj);
+      const bytes = new TextEncoder().encode(json);
+      let bin = '';
+      bytes.forEach((b) => { bin += String.fromCharCode(b); });
+      return 'MXSYNC1:' + btoa(bin);
+    }
+
+    function decodeSyncCode(rawText) {
+      const trimmed = String(rawText || '').trim();
+      if (!trimmed) throw new Error('empty');
+      if (trimmed.startsWith('MXSYNC1:')) {
+        const b64 = trimmed.slice(8).trim();
+        const bin = atob(b64);
+        const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+        return JSON.parse(new TextDecoder().decode(bytes));
+      }
+      return JSON.parse(trimmed);
+    }
+
+    function refreshAllViews() {
+      applyTheme();
+      renderDashboard();
+      renderPlan();
+      renderNotes();
+      renderThoughts();
+      renderSrs();
+      renderTarget();
+      updateSyncStatusBadge();
+    }
+
+    document.getElementById('btnOpenSyncModal').addEventListener('click', () => {
+      const panel = document.getElementById('syncPanel');
+      panel.classList.toggle('hidden');
+      if (!panel.classList.contains('hidden')) {
+        document.getElementById('syncExportBox').value = encodeSyncCode(state);
+      }
+    });
+
+    document.getElementById('btnCloseSyncPanel').addEventListener('click', () => {
+      document.getElementById('syncPanel').classList.add('hidden');
+    });
+
+    document.getElementById('btnCopySyncCode').addEventListener('click', async () => {
+      const code = encodeSyncCode(state);
+      document.getElementById('syncExportBox').value = code;
+      try {
+        await navigator.clipboard.writeText(code);
+        showToast('已复制完整数据同步码');
+      } catch (e) {
+        document.getElementById('syncExportBox').select();
+        showToast('请按 Ctrl/Cmd+C 复制文本框中的同步码');
+      }
+    });
+
+    document.getElementById('btnMergeSyncCode').addEventListener('click', () => {
+      try {
+        const parsed = decodeSyncCode(document.getElementById('syncImportBox').value);
+        if (!parsed || typeof parsed !== 'object') throw new Error('invalid');
+        state = mergeStates(state, parsed);
+        saveState();
+        refreshAllViews();
+        document.getElementById('syncImportBox').value = '';
+        document.getElementById('syncExportBox').value = encodeSyncCode(state);
+        showToast('已智能合并旧网页内容与当前数据');
+      } catch (err) {
+        showToast('同步码或 JSON 格式无法识别');
+      }
+    });
+
+    document.getElementById('btnOverwriteSyncCode').addEventListener('click', () => {
+      if (!confirm('确认要用粘贴的数据完全覆盖当前页面记录吗？建议优先使用“智能合并导入”。')) return;
+      try {
+        const parsed = decodeSyncCode(document.getElementById('syncImportBox').value);
+        if (!parsed || typeof parsed !== 'object') throw new Error('invalid');
+        state = mergeStates(defaultState(), parsed);
+        saveState();
+        refreshAllViews();
+        document.getElementById('syncImportBox').value = '';
+        showToast('已覆盖恢复数据');
+      } catch (err) {
+        showToast('同步码或 JSON 格式无法识别');
+      }
+    });
+
+    // Init
+    applyTheme();
+    populateArticleSelects();
+    saveState();
+    renderDashboard();
+  </script>
+</body>
+</html>
